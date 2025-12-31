@@ -6,6 +6,7 @@ class CubeFull {
     x: number;
     y: number;
   } = { x: 0, y: 0 };
+  delayPassed: number = 0;
 
   constructor(
     public cube: THREE.Mesh,
@@ -26,7 +27,7 @@ export default function RectBg({ active }: { active: boolean }) {
   const FOV = 75;
   const CUBE_SIZE = 20;
 
-  const ROTATION_STEP = -((2 * Math.PI) / 180);
+  const ROTATION_STEP = -((3 * Math.PI) / 180); // To change speed change first number: x * Math.PI / 180
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const cubesRef = React.useRef<CubeFull[]>([]);
@@ -92,17 +93,9 @@ export default function RectBg({ active }: { active: boolean }) {
         cube.rotation.set(0, 0, 0);
 
         scene.add(cube);
-        cubesRef.current.push(new CubeFull(cube, 100 * j + 100 * i));
+        cubesRef.current.push(new CubeFull(cube, 2 * (i + j)));
       }
     }
-
-    // Light setup
-
-    // const color = "#fff";
-    // const intensity = 1;
-    // const light = new THREE.AmbientLight(color, intensity);
-    // light.position.set(0, 0, 100);
-    // scene.add(light);
 
     //
 
@@ -114,6 +107,11 @@ export default function RectBg({ active }: { active: boolean }) {
     const animate = () => {
       cubesRef.current.forEach((c) => {
         if (active && Math.round(c.rotation.x * 100) / 100 > -3.14) {
+          if (c.delayPassed < c.delay) {
+            c.delayPassed++;
+            return;
+          }
+
           c.rotate(ROTATION_STEP);
         }
       });
