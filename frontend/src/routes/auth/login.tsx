@@ -13,7 +13,7 @@ function RouteComponent() {
   return (
     <div className="w-screen h-screen flex items-center justify-center">
       <RectBg active={bgActive} />
-      <Button>Login</Button>
+      <Button onClick={() => setBgActive(true)}>Login</Button>
     </div>
   );
 }

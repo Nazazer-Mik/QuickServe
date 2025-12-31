@@ -47,7 +47,7 @@ export default function RectBg({ active }: { active: boolean }) {
     ];
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#2A9D8F");
+    scene.background = new THREE.Color("#F5F5F5");
     const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer();
     renderer.setSize(width, height);
@@ -62,10 +62,28 @@ export default function RectBg({ active }: { active: boolean }) {
 
     for (let i = 0; i < viewportDims.width / CUBE_SIZE; i++) {
       for (let j = 0; j < viewportDims.height / CUBE_SIZE; j++) {
-        const geometry = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, 0.1);
-        const material = new THREE.MeshBasicMaterial({ color: "#00120B" });
-        const cube = new THREE.Mesh(geometry, material);
+        const geometry = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, 0);
 
+        // Coloring of the cube
+        const white = new THREE.MeshBasicMaterial({
+          color: "#F5F5F5",
+        });
+        const green = new THREE.MeshBasicMaterial({
+          color: "#2A9D8F",
+        });
+
+        const materials = [
+          white, // right
+          white, // left
+          white, // top
+          white, // bottom
+          white, // front
+          green, // back
+        ];
+
+        const cube = new THREE.Mesh(geometry, materials);
+
+        // Initial position and rotation assignment
         cube.position.set(
           -viewportDims.width / 2 + CUBE_SIZE / 2 + i * CUBE_SIZE,
           viewportDims.height / 2 - CUBE_SIZE / 2 - j * CUBE_SIZE,
@@ -78,6 +96,14 @@ export default function RectBg({ active }: { active: boolean }) {
       }
     }
 
+    // Light setup
+
+    // const color = "#fff";
+    // const intensity = 1;
+    // const light = new THREE.AmbientLight(color, intensity);
+    // light.position.set(0, 0, 100);
+    // scene.add(light);
+
     //
 
     camera.position.z = CAMERA_DISTANCE;
@@ -87,10 +113,8 @@ export default function RectBg({ active }: { active: boolean }) {
 
     const animate = () => {
       cubesRef.current.forEach((c) => {
-        if (Math.round(c.rotation.x * 100) / 100 > -3.14) {
+        if (active && Math.round(c.rotation.x * 100) / 100 > -3.14) {
           c.rotate(ROTATION_STEP);
-          console.log("X: " + c.cube.rotation.x + ", Y: " + c.cube.rotation.y);
-          //   console.log("X': " + c.rotation.x + ", Y': " + c.rotation.y);
         }
       });
 
@@ -102,7 +126,7 @@ export default function RectBg({ active }: { active: boolean }) {
       containerRef.current?.removeChild(renderer.domElement);
       renderer.dispose();
     };
-  }, []);
+  }, [active]);
 
   return (
     <div
