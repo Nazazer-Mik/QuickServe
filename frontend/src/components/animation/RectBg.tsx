@@ -1,16 +1,46 @@
 import React, { useEffect } from "react";
 import * as THREE from "three";
 
+class CubeFull {
+  rotation: {
+    x: number;
+    y: number;
+  } = { x: 0, y: 0 };
+
+  constructor(
+    public cube: THREE.Mesh,
+    public delay: number
+  ) {}
+
+  rotate(step: number) {
+    const axis = new THREE.Vector3(1, 1, 0).normalize();
+    this.cube.rotateOnAxis(axis, step);
+
+    this.rotation.x += step;
+    this.rotation.y += step;
+  }
+}
+
 export default function RectBg({ active }: { active: boolean }) {
   const CAMERA_DISTANCE = 100;
   const FOV = 75;
   const CUBE_SIZE = 20;
 
+  const ROTATION_STEP = -((2 * Math.PI) / 180);
+
   const containerRef = React.useRef<HTMLDivElement | null>(null);
+  const cubesRef = React.useRef<CubeFull[]>([]);
+
+  const getViewportDims = (camera: THREE.PerspectiveCamera) => {
+    const target = new THREE.Vector2();
+    camera.getViewSize(CAMERA_DISTANCE, target);
+    return { width: target.width, height: target.height };
+  };
 
   useEffect(() => {
     if (!containerRef.current) return;
 
+    // HTML size of canvas element
     const [width, height] = [
       containerRef.current.clientWidth,
       containerRef.current.clientHeight,
@@ -19,42 +49,32 @@ export default function RectBg({ active }: { active: boolean }) {
     const scene = new THREE.Scene();
     scene.background = new THREE.Color("#2A9D8F");
     const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.1, 1000);
-
     const renderer = new THREE.WebGLRenderer();
     renderer.setSize(width, height);
 
+    // Set cavnas to be the size of full window
     renderer.domElement.style.width = width + "px";
     renderer.domElement.style.height = height + "px";
 
-    //
+    // CUBES CREATION
 
-    const target = new THREE.Vector2();
-    camera.getViewSize(CAMERA_DISTANCE, target);
-    const viewportDims = { width: target.width, height: target.height };
+    const viewportDims = getViewportDims(camera);
 
     for (let i = 0; i < viewportDims.width / CUBE_SIZE; i++) {
       for (let j = 0; j < viewportDims.height / CUBE_SIZE; j++) {
         const geometry = new THREE.BoxGeometry(CUBE_SIZE, CUBE_SIZE, 0.1);
-        const material = new THREE.MeshBasicMaterial({ color: "#000" });
+        const material = new THREE.MeshBasicMaterial({ color: "#00120B" });
         const cube = new THREE.Mesh(geometry, material);
 
-        cube.position.setX(
-          -viewportDims.width / 2 + CUBE_SIZE / 2 + i * CUBE_SIZE
+        cube.position.set(
+          -viewportDims.width / 2 + CUBE_SIZE / 2 + i * CUBE_SIZE,
+          viewportDims.height / 2 - CUBE_SIZE / 2 - j * CUBE_SIZE,
+          0
         );
-        cube.position.setY(
-          viewportDims.height / 2 - CUBE_SIZE / 2 - j * CUBE_SIZE
-        );
+        cube.rotation.set(0, 0, 0);
 
         scene.add(cube);
-        setTimeout(
-          () => {
-            setInterval(() => {
-              cube.rotateX(0.015);
-              cube.rotateY(0.015);
-            }, 10);
-          },
-          100 * j + 100 * i
-        );
+        cubesRef.current.push(new CubeFull(cube, 100 * j + 100 * i));
       }
     }
 
@@ -66,6 +86,14 @@ export default function RectBg({ active }: { active: boolean }) {
     containerRef.current.appendChild(renderer.domElement);
 
     const animate = () => {
+      cubesRef.current.forEach((c) => {
+        if (Math.round(c.rotation.x * 100) / 100 > -3.14) {
+          c.rotate(ROTATION_STEP);
+          console.log("X: " + c.cube.rotation.x + ", Y: " + c.cube.rotation.y);
+          //   console.log("X': " + c.rotation.x + ", Y': " + c.rotation.y);
+        }
+      });
+
       renderer.render(scene, camera);
     };
     renderer.setAnimationLoop(animate);
