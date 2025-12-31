@@ -184,6 +184,22 @@
   --border: #3a3a3a;
 }
 
+@theme {
+  --color-main-yellow: var(--main-yellow);
+  --color-main-white: var(--main-white);
+  --color-main-black: var(--main-black);
+  --color-main-blue: var(--main-blue);
+  --color-main-red: var(--main-red);
+}
+
+:root {
+  --main-yellow: #ffcc00;
+  --main-white: #f5f5f5;
+  --main-black: #000000;
+  --main-blue: #2a9d8f;
+  --main-red: #e76f51;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
