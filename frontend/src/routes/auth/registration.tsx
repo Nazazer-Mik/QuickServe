@@ -1,17 +1,13 @@
 import AuthEnvironment from "@/components/auth/AuthEnvironment";
-import ErrorWrapper from "@/components/auth/ErrorWrapper";
 import Branding from "@/components/Branding";
 import { Button } from "@/components/retroui/Button";
 import { Card } from "@/components/retroui/Card";
-import { Input } from "@/components/retroui/Input";
-import { Label } from "@radix-ui/react-label";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useAnimate } from "motion/react";
 import React from "react";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
-import { capitilize } from "@/utils";
-import { registrartionSchema } from "@/components/services/authValidation";
+import { registrartionSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
 
 type Inputs = {

@@ -1,12 +1,19 @@
 import { Button } from "@/components/retroui/Button";
 import { Card } from "@/components/retroui/Card";
-import { Input } from "@/components/retroui/Input";
-import { Label } from "@radix-ui/react-label";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React from "react";
 import { useAnimate } from "motion/react";
 import AuthEnvironment from "@/components/auth/AuthEnvironment";
 import Branding from "@/components/Branding";
+import { useForm } from "react-hook-form";
+import { yupResolver } from "@hookform/resolvers/yup";
+import { loginSchema } from "@/services/auth/validation";
+import FormField from "@/components/auth/FormField";
+
+type Inputs = {
+  email: string;
+  password: string;
+};
 
 export const Route = createFileRoute("/auth/login")({
   component: RouteComponent,
@@ -40,6 +47,20 @@ function RouteComponent() {
     }, 1300);
   };
 
+  // Form data
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Inputs>({ resolver: yupResolver(loginSchema) });
+
+  // Send data to the server, once validation is done
+  const processSubmit = (inputs: Inputs) => {
+    console.log(inputs);
+
+    processTransition();
+  };
+
   return (
     <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
       <Card className="p-4">
@@ -47,20 +68,27 @@ function RouteComponent() {
           Sign in to <Branding />
         </Card.Title>
         <Card.Content>
-          <form className="flex justify-center items-center flex-col gap-8">
+          <form
+            className="flex justify-center items-center flex-col gap-8"
+            onSubmit={handleSubmit(processSubmit)}
+          >
             <div className="w-80">
-              <div className="mb-3">
-                <Label htmlFor="email">Email address</Label>
-                <Input
-                  type="text"
-                  id="email"
-                  placeholder="example@domain.com"
-                />
-              </div>
-              <div>
-                <Label htmlFor="password">Password</Label>
-                <Input type="password" id="password" placeholder="WeirdFox!" />
-              </div>
+              <FormField
+                title="Email address"
+                id="email"
+                type="text"
+                placeholder="example@domain.com"
+                error={errors.email?.message}
+                options={register("email")}
+              />
+              <FormField
+                title="Password"
+                id="password"
+                type="password"
+                placeholder="WeirdFox12!"
+                error={errors.password?.message}
+                options={register("password")}
+              />
 
               <p className="mt-3 text-center">
                 Don't have account yet? Register{" "}
@@ -74,9 +102,7 @@ function RouteComponent() {
               </p>
             </div>
 
-            <Button type="button" onClick={processTransition}>
-              Login
-            </Button>
+            <Button type="submit">Login</Button>
           </form>
         </Card.Content>
       </Card>
