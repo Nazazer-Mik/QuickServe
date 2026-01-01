@@ -9,8 +9,9 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { loginSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
+import useAuthStore from "@/store/authStore";
 
-type Inputs = {
+export type LoginInputs = {
   email: string;
   password: string;
 };
@@ -30,7 +31,7 @@ function RouteComponent() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Inputs>({ resolver: yupResolver(loginSchema) });
+  } = useForm<LoginInputs>({ resolver: yupResolver(loginSchema) });
 
   // When crenetials are incorrect, lock window to prevents DOS
   const LOCK_TIME = 1500; //ms
@@ -66,13 +67,7 @@ function RouteComponent() {
   };
 
   // Send data to the server, once validation is done
-  const processSubmit = (inputs: Inputs) => {
-    console.log(inputs);
-
-    // if error -> lockWindow();
-
-    processTransition();
-  };
+  const processSubmit = useAuthStore.use.login();
 
   return (
     <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
@@ -85,7 +80,9 @@ function RouteComponent() {
         <Card.Content>
           <form
             className="flex justify-center items-center flex-col gap-8"
-            onSubmit={handleSubmit(processSubmit)}
+            onSubmit={handleSubmit((i) =>
+              processSubmit(i, processTransition, lockWindow)
+            )}
           >
             <div className="w-80">
               <FormField

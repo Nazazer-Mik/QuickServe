@@ -9,8 +9,9 @@ import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
 import { registrartionSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
+import useAuthStore from "@/store/authStore";
 
-type Inputs = {
+export type RegistrationInputs = {
   username: string;
   email: string;
   password: string;
@@ -31,7 +32,9 @@ function RouteComponent() {
     register,
     handleSubmit,
     formState: { errors },
-  } = useForm<Inputs>({ resolver: yupResolver(registrartionSchema) });
+  } = useForm<RegistrationInputs>({
+    resolver: yupResolver(registrartionSchema),
+  });
 
   // Animation of leaving
   const leavePage = (to: string) => {
@@ -56,10 +59,7 @@ function RouteComponent() {
   };
 
   // Send data to the server, once validation is done
-  const processSubmit = async (inputs: Inputs) => {
-    // const res = await axios.post("");
-    // processTransition();
-  };
+  const processSubmit = useAuthStore.use.registration();
 
   return (
     <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
@@ -70,7 +70,7 @@ function RouteComponent() {
         <Card.Content>
           <form
             className="flex justify-center items-center flex-col gap-8"
-            onSubmit={handleSubmit(processSubmit)}
+            onSubmit={handleSubmit((i) => processSubmit(i, processTransition))}
           >
             <div className="w-80">
               <FormField
