@@ -23,6 +23,7 @@ export default function Header() {
             <Text
               as="h4"
               className="text-main-black cursor-pointer hover:underline decoration-main-yellow"
+              key={pageName}
             >
               <Link to={"/auth/registration"}>{pageName}</Link>
             </Text>

@@ -2,7 +2,7 @@ import { Button } from "@/components/retroui/Button";
 import { Card } from "@/components/retroui/Card";
 import { Input } from "@/components/retroui/Input";
 import { Label } from "@radix-ui/react-label";
-import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React from "react";
 import { useAnimate } from "motion/react";
 import AuthEnvironment from "@/components/auth/AuthEnvironment";
@@ -47,18 +47,18 @@ function RouteComponent() {
           Sign in to <Branding />
         </Card.Title>
         <Card.Content>
-          <div className="flex justify-center items-center flex-col gap-10">
+          <form className="flex justify-center items-center flex-col gap-8">
             <div className="w-80">
               <div className="mb-3">
                 <Label htmlFor="email">Email address</Label>
                 <Input
-                  type="email"
+                  type="text"
                   id="email"
                   placeholder="example@domain.com"
                 />
               </div>
               <div>
-                <Label htmlFor="pokemon">Password</Label>
+                <Label htmlFor="password">Password</Label>
                 <Input type="password" id="password" placeholder="WeirdFox!" />
               </div>
 
@@ -74,8 +74,10 @@ function RouteComponent() {
               </p>
             </div>
 
-            <Button onClick={processTransition}>Login</Button>
-          </div>
+            <Button type="button" onClick={processTransition}>
+              Login
+            </Button>
+          </form>
         </Card.Content>
       </Card>
     </AuthEnvironment>
