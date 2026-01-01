@@ -23,11 +23,16 @@ class CubeFull {
 }
 
 export default function RectBg({ active }: { active: boolean }) {
+  const FRONT_COLOR = "#2A9D8F";
+  // const FRONT_COLOR = "#F5F5F5";
+  const BACK_COLOR = "#F5F5F5";
+  // const BACK_COLOR = "#2A9D8F";
+
   const CAMERA_DISTANCE = 100;
   const FOV = 75;
   const CUBE_SIZE = 20;
 
-  const ROTATION_STEP = -((3 * Math.PI) / 180); // To change speed change first number: x * Math.PI / 180
+  const ROTATION_STEP = -((2 * Math.PI) / 180); // To change speed change first number: x * Math.PI / 180
 
   const containerRef = React.useRef<HTMLDivElement | null>(null);
   const cubesRef = React.useRef<CubeFull[]>([]);
@@ -48,7 +53,7 @@ export default function RectBg({ active }: { active: boolean }) {
     ];
 
     const scene = new THREE.Scene();
-    scene.background = new THREE.Color("#F5F5F5");
+    scene.background = new THREE.Color(FRONT_COLOR);
     const camera = new THREE.PerspectiveCamera(FOV, width / height, 0.1, 1000);
     const renderer = new THREE.WebGLRenderer();
     renderer.setSize(width, height);
@@ -67,10 +72,10 @@ export default function RectBg({ active }: { active: boolean }) {
 
         // Coloring of the cube
         const white = new THREE.MeshBasicMaterial({
-          color: "#F5F5F5",
+          color: FRONT_COLOR,
         });
         const green = new THREE.MeshBasicMaterial({
-          color: "#2A9D8F",
+          color: BACK_COLOR,
         });
 
         const materials = [

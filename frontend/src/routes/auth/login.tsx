@@ -31,7 +31,7 @@ function RouteComponent() {
       setTimeout(() => {
         navigate({ to: "/home" });
       }, 800);
-    }, 1400);
+    }, 1300);
   };
 
   return (
@@ -47,7 +47,7 @@ function RouteComponent() {
         <Card className="p-4">
           <Card.Title className="text-center">
             Sign in to{" "}
-            <span className="underline">
+            <span className="underline decoration-3">
               Quick
               <span className="text-transparent bg-clip-text bg-linear-to-r from-teal-500 to-emerald-500">
                 Serve
