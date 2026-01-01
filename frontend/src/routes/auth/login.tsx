@@ -25,6 +25,24 @@ function RouteComponent() {
   const navigate = useNavigate({ from: "/auth/login" });
   const [scope, animate] = useAnimate();
 
+  // Form data
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Inputs>({ resolver: yupResolver(loginSchema) });
+
+  // When crenetials are incorrect, lock window to prevents DOS
+  const LOCK_TIME = 1500; //ms
+  const [windowLocked, setWindowLocked] = React.useState(false);
+  const lockWindow = () => {
+    setWindowLocked(true);
+
+    setTimeout(() => {
+      setWindowLocked(false);
+    }, LOCK_TIME);
+  };
+
   // Animation of leaving
   const leavePage = (to: string) => {
     animate(
@@ -47,23 +65,20 @@ function RouteComponent() {
     }, 1300);
   };
 
-  // Form data
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<Inputs>({ resolver: yupResolver(loginSchema) });
-
   // Send data to the server, once validation is done
   const processSubmit = (inputs: Inputs) => {
     console.log(inputs);
+
+    // if error -> lockWindow();
 
     processTransition();
   };
 
   return (
     <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
-      <Card className="p-4">
+      <Card
+        className={`p-4 duration-150 ease-out ${windowLocked ? "grayscale-80 pointer-events-none" : ""}`}
+      >
         <Card.Title className="text-center">
           Sign in to <Branding />
         </Card.Title>

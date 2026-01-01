@@ -26,6 +26,13 @@ function RouteComponent() {
   const navigate = useNavigate({ from: "/auth/registration" });
   const [scope, animate] = useAnimate();
 
+  // Form data
+  const {
+    register,
+    handleSubmit,
+    formState: { errors },
+  } = useForm<Inputs>({ resolver: yupResolver(registrartionSchema) });
+
   // Animation of leaving
   const leavePage = (to: string) => {
     animate(
@@ -48,18 +55,10 @@ function RouteComponent() {
     }, 1300);
   };
 
-  // Form data
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<Inputs>({ resolver: yupResolver(registrartionSchema) });
-
   // Send data to the server, once validation is done
-  const processSubmit = (inputs: Inputs) => {
-    console.log(inputs);
-
-    processTransition();
+  const processSubmit = async (inputs: Inputs) => {
+    // const res = await axios.post("");
+    // processTransition();
   };
 
   return (
