@@ -4,7 +4,7 @@ import { Button } from "@/components/retroui/Button";
 import { Card } from "@/components/retroui/Card";
 import { Input } from "@/components/retroui/Input";
 import { Label } from "@radix-ui/react-label";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useAnimate } from "motion/react";
 import React from "react";
 
@@ -18,20 +18,25 @@ function RouteComponent() {
   const navigate = useNavigate({ from: "/auth/registration" });
   const [scope, animate] = useAnimate();
 
+  // Animation of leaving
+  const leavePage = (to: string) => {
+    animate(
+      scope.current,
+      { top: "-50vh" },
+      { type: "spring", duration: 0.75 }
+    );
+
+    setTimeout(() => {
+      navigate({ to });
+    }, 800);
+  };
+
   // Once registration is successful complete animations and forward to home page
   const processTransition = () => {
     setTransitionActive(true);
 
     setTimeout(() => {
-      animate(
-        scope.current,
-        { top: "-50vh" },
-        { type: "spring", duration: 0.75 }
-      );
-
-      setTimeout(() => {
-        navigate({ to: "/home" });
-      }, 800);
+      leavePage("/home");
     }, 1300);
   };
 
@@ -60,6 +65,17 @@ function RouteComponent() {
                 <Label htmlFor="pokemon">Password</Label>
                 <Input type="password" id="password" placeholder="WeirdFox!" />
               </div>
+
+              <p className="mt-3 text-center">
+                Already have account? Login{" "}
+                <span
+                  className="underline cursor-pointer"
+                  onClick={() => leavePage("/auth/login")}
+                >
+                  here
+                </span>
+                .
+              </p>
             </div>
 
             <Button onClick={processTransition}>Submit</Button>
