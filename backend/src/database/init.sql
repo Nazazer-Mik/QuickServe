@@ -6,8 +6,10 @@ DROP TABLE IF EXISTS users cascade;
 -- create users table
 CREATE TABLE users(
     "id" SERIAL PRIMARY KEY,
-    "email" VARCHAR(32) UNIQUE NOT NULL,
-    "password" VARCHAR(48) NOT NULL,
-    "createdAt" TIMESTAMP WITHOUT TIME ZONE DEFAULT(NOW() AT TIME ZONE 'utc'),
-    "updatedAt" TIMESTAMP WITHOUT TIME ZONE
+    "username" VARCHAR(64) NOT NULL,
+    "email" VARCHAR(64) UNIQUE NOT NULL,
+    "password" VARCHAR(255) NOT NULL,
+    "created_time" TIMESTAMPTZ DEFAULT NOW(),
+    "refresh_token" VARCHAR(255),
+    "is_active" BOOLEAN DEFAULT TRUE
 );

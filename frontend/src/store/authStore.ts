@@ -27,9 +27,11 @@ const useAuthStoreBase = create<AuthState & AuthActions>((set) => ({
   email: "",
   registration: async (inputs, proceed) => {
     try {
-      //   const res = await $api.post("/registration", inputs);
+      const res = await $api.post("/registration", inputs);
 
-      proceed();
+      console.log(res);
+
+      // proceed();
     } catch (e) {
       if (e instanceof AxiosError) {
         console.log(e);
