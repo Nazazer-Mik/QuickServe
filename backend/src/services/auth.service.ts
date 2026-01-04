@@ -21,8 +21,9 @@ const createCookie = (tokenData: TokenData): string => {
 @Service()
 export class AuthService {
   public async signup(userData: User): Promise<User> {
-    const { email, password } = userData;
+    const { username, email, password } = userData;
 
+    // Check email is free for allocation
     const { rows: findUser } = await pg.query(
       `
     SELECT EXISTS(
@@ -37,18 +38,23 @@ export class AuthService {
     );
     if (findUser[0].exists) throw new HttpException(409, `This email ${userData.email} already exists`);
 
+    // GENERATE TOKENS HERE
+    //
+
+    // Paste data into DB
     const hashedPassword = await hash(password, 10);
     const { rows: signUpUserData } = await pg.query(
       `
       INSERT INTO
         users(
+          "username",
           "email",
           "password"
         )
-      VALUES ($1, $2)
+      VALUES ($1, $2, $3)
       RETURNING "email", "password"
       `,
-      [email, hashedPassword],
+      [username, email, hashedPassword],
     );
 
     return signUpUserData[0];

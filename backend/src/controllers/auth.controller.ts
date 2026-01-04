@@ -5,6 +5,7 @@ import { User } from '@interfaces/users.interface';
 import { AuthService } from '@services/auth.service';
 import { CreateUserDto } from '@/dtos/users.dto';
 import { validate } from 'class-validator';
+import { ValidationException } from '@/exceptions/validationException';
 
 export class AuthController {
   public auth = Container.get(AuthService);
@@ -12,19 +13,16 @@ export class AuthController {
   public registration = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userData: User = req.body;
-      const userDTO = new CreateUserDto();
-      userDTO.username = userData.username;
-      userDTO.email = userData.email;
-      userDTO.password = userData.password;
+      const userDTO = Object.assign(new CreateUserDto(), userData);
 
+      // Completing data validation
       const errors = await validate(userDTO);
-      if (errors) {
-        console.log('THERE ARE SOME');
-      } else {
-        console.log('all good./');
+      if (errors.length) {
+        throw new ValidationException(errors.map(e => Object.values(e.constraints).join('; ')).join('. '));
       }
 
-      // const signUpUserData: User = await this.auth.signup(userData);
+      // Finishing registration and returning userData/tokens
+      const signUpUserData: User = await this.auth.signup(userData);
 
       // res.status(201).json({ data: signUpUserData, message: 'signup' });
       res.send('Ok');
