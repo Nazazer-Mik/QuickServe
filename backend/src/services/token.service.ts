@@ -3,7 +3,9 @@ import jwt from 'jsonwebtoken';
 class TokenService {
   static async generateTokens(payload: SafeUser) {
     const accessToken = await this.#generateAccessToken(payload);
-    const refreshToken = await jwt.sign(payload, process.env.JWT_REFRESH_KEY as string, { expiresIn: '7d' });
+    const refreshToken = await jwt.sign(payload, process.env.JWT_REFRESH_KEY as string, {
+      expiresIn: '7d',
+    });
 
     return {
       accessToken,

@@ -43,7 +43,7 @@ export class AuthService {
 
     // Paste data into DB
     const hashedPassword = await hash(password, 10);
-    const { rows: signUpUserData } = await pg.query(
+    await pg.query(
       `
       INSERT INTO
         users(
@@ -52,12 +52,11 @@ export class AuthService {
           "password"
         )
       VALUES ($1, $2, $3)
-      RETURNING "email", "password"
       `,
       [username, email, hashedPassword],
     );
 
-    return signUpUserData[0];
+    return { username, email, password }; // NEED TO CHANGE THIS TO RETURN TOKENS
   }
 
   public async login(userData: User): Promise<{ cookie: string; findUser: User }> {
