@@ -6,6 +6,7 @@ import { AuthService } from '@services/auth.service';
 import { CreateUserDto } from '@/dtos/users.dto';
 import { validate } from 'class-validator';
 import { ValidationException } from '@/exceptions/validationException';
+import { HttpException } from '@/exceptions/httpException';
 
 export class AuthController {
   public auth = Container.get(AuthService);
@@ -49,6 +50,23 @@ export class AuthController {
 
       res.setHeader('Set-Cookie', ['Authorization=; Max-age=0']);
       res.status(200).send('Ok');
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public refresh = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { refreshToken } = req.cookies;
+
+      if (!refreshToken) {
+        throw new HttpException(401, 'Refresh token is missing');
+      }
+
+      const { cookie, loginData } = await this.auth.refresh(refreshToken);
+
+      res.setHeader('Set-Cookie', [cookie]);
+      res.status(200).json(loginData);
     } catch (error) {
       next(error);
     }

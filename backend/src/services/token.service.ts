@@ -25,21 +25,21 @@ class TokenService {
     await pg.query('UPDATE users SET "refresh_token" = null WHERE "email" = $1', [email]);
   }
 
-  //   static async validateAccessToken(token: string) {
-  //     try {
-  //       return await jwt.verify(token, process.env.JWT_ACCESS_KEY as string);
-  //     } catch (e) {
-  //       return null;
-  //     }
-  //   }
+  static async validateAccessToken(token: string): Promise<User | null> {
+    try {
+      return (await jwt.verify(token, JWT_ACCESS_KEY)) as User;
+    } catch (e) {
+      return null;
+    }
+  }
 
-  //   static async validateRefreshToken(token: string) {
-  //     try {
-  //       return await jwt.verify(token, process.env.JWT_REFRESH_KEY as string);
-  //     } catch (e) {
-  //       return null;
-  //     }
-  //   }
+  static async validateRefreshToken(token: string): Promise<User | null> {
+    try {
+      return (await jwt.verify(token, JWT_REFRESH_KEY)) as User;
+    } catch (e) {
+      return null;
+    }
+  }
 
   static #generateAccessToken(payload: User) {
     return jwt.sign(payload, JWT_ACCESS_KEY, {

@@ -16,6 +16,7 @@ export class AuthRoute implements Routes {
   private initializeRoutes() {
     this.router.post('/registration', /*ValidationMiddleware(CreateUserDto),*/ this.auth.registration);
     this.router.post('/login', /*ValidationMiddleware(CreateUserDto),*/ this.auth.logIn);
-    this.router.post('/logout', /*AuthMiddleware,*/ this.auth.logOut);
+    this.router.post('/logout', AuthMiddleware, this.auth.logOut);
+    this.router.get('/refresh-auth', this.auth.refresh);
   }
 }
