@@ -11,6 +11,7 @@ import { loginSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
 import useAuthStore from "@/store/authStore";
 import ServerError from "@/components/auth/ServerError";
+import { Loader } from "@/components/retroui/Loader";
 
 export type LoginInputs = {
   email: string;
@@ -79,10 +80,17 @@ function RouteComponent() {
     }
   };
 
+  const LoaderBlock = () => (
+    <div className="absolute inset-0 flex items-center justify-center z-1">
+      <Loader />
+    </div>
+  );
+
   return (
     <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
+      {windowLocked && LoaderBlock()}
       <Card
-        className={`p-4 duration-150 ease-out ${windowLocked ? "grayscale-80 pointer-events-none" : ""}`}
+        className={`p-4 duration-150 ease-out ${windowLocked ? "grayscale-80 pointer-events-none brightness-50" : ""}`}
       >
         <Card.Title className="text-center">
           Sign in to <Branding />
