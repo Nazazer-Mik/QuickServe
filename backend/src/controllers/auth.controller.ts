@@ -34,17 +34,10 @@ export class AuthController {
   public logIn = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const userData: User = req.body;
-      const { cookie, findUser } = await this.auth.login(userData);
-
-      // res.cookie('refreshToken', tokens.refreshToken, {
-      //         httpOnly: true,
-      //         maxAge: 1000 * 3600 * 24 * 7,
-      //       }); // 7 days
-
-      //       res.status(200).json({ userData: { username: userData.username, email: userData.email }, accessToken: tokens.accessToken });
+      const { cookie, loginData } = await this.auth.login(userData);
 
       res.setHeader('Set-Cookie', [cookie]);
-      res.status(200).json({ data: findUser, message: 'login' });
+      res.status(200).json(loginData);
     } catch (error) {
       next(error);
     }

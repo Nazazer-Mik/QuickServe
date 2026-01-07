@@ -4,10 +4,13 @@ import type { RegistrationInputs } from "@/routes/auth/registration";
 import createSelectors from "@/services/zustand/propsCreator";
 import { AxiosError } from "axios";
 import { create } from "zustand";
+import { devtools } from "zustand/middleware";
 
 interface AuthState {
-  username: string;
-  email: string;
+  userData: {
+    username: string;
+    email: string;
+  };
 }
 
 interface AuthActions {
@@ -15,45 +18,50 @@ interface AuthActions {
     inputs: RegistrationInputs,
     proceed: () => void
   ) => Promise<string | void>;
-  login: (
-    inputs: LoginInputs,
-    proceed: () => void,
-    lock: () => void
-  ) => Promise<void>;
+  login: (inputs: LoginInputs, proceed: () => void) => Promise<string | void>;
 }
 
-const useAuthStoreBase = create<AuthState & AuthActions>((set) => ({
-  username: "",
-  email: "",
-  registration: async (inputs, proceed) => {
-    try {
-      await $api.post("/registration", inputs);
-      proceed();
-    } catch (e) {
-      if (e instanceof AxiosError) {
-        if (e.status === 409) {
-          return "This email already exists!";
+const useAuthStoreBase = create<AuthState & AuthActions>()(
+  devtools((set) => ({
+    userData: { username: "", email: "" },
+    registration: async (inputs, proceed) => {
+      try {
+        await $api.post("/registration", inputs);
+        proceed();
+      } catch (e) {
+        if (e instanceof AxiosError) {
+          if (e.status === 409) {
+            return "This email already exists!";
+          } else {
+            return "Internal server error!";
+          }
         }
-        console.log(e);
       }
-    }
-  },
-  login: async (inputs, proceed, lock) => {
-    try {
-      const res = await $api.post("/login", inputs);
+    },
+    login: async (inputs, proceed) => {
+      try {
+        const res = await $api.post("/login", inputs);
+        const { username, email, accessToken } = res.data;
 
-      // NEED TO SAVE TOKENS
+        set((state) => ({
+          userData: { username, email },
+        }));
 
-      proceed();
-    } catch (e) {
-      if (e instanceof AxiosError) {
-        console.log(e);
+        localStorage.setItem("accessToken", accessToken);
 
-        // NEED TO DISPLAY SERVER ERRORS
+        proceed();
+      } catch (e) {
+        if (e instanceof AxiosError) {
+          if (e.status === 409) {
+            return "Incorrect syntax of credentials";
+          } else {
+            return "Internal server error!";
+          }
+        }
       }
-    }
-  },
-}));
+    },
+  }))
+);
 
 const useAuthStore = createSelectors(useAuthStoreBase);
 

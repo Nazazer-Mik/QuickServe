@@ -4,20 +4,13 @@ import { Service } from 'typedi';
 import { SECRET_KEY } from '@config';
 import pg from '@database';
 import { HttpException } from '@exceptions/httpException';
-import { DataStoredInToken, TokenData } from '@interfaces/auth.interface';
+import { DataStoredInToken } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
 import TokenService from './token.service';
 import { Tokens } from '@/interfaces/tokens.interface';
 
-const createToken = (user: User): TokenData => {
-  const dataStoredInToken: DataStoredInToken = { id: user.id };
-  const expiresIn: number = 60 * 60;
-
-  return { expiresIn, token: sign(dataStoredInToken, SECRET_KEY, { expiresIn }) };
-};
-
-const createCookie = (tokenData: TokenData): string => {
-  return `Authorization=${tokenData.token}; HttpOnly; Max-Age=${tokenData.expiresIn};`;
+const createCookie = (token: string, maxAge: number): string => {
+  return `Authorization=${token}; HttpOnly; Max-Age=${maxAge};`;
 };
 
 @Service()
@@ -56,13 +49,14 @@ export class AuthService {
     );
   }
 
-  public async login(userData: User): Promise<{ cookie: string; findUser: User }> {
+  public async login(userData: User): Promise<{ cookie: string; loginData: User & { accessToken: string } }> {
     const { email, password } = userData;
 
     const { rows, rowCount } = await pg.query(
       `
       SELECT
         "email",
+        "username",
         "password"
       FROM
         users
@@ -74,17 +68,16 @@ export class AuthService {
     if (!rowCount) throw new HttpException(409, `This email ${email} was not found`);
 
     const isPasswordMatching: boolean = await compare(password, rows[0].password);
-    if (!isPasswordMatching) throw new HttpException(409, "You're password not matching");
+    if (!isPasswordMatching) throw new HttpException(409, 'Incorrect password ');
 
-    // // Generating JWT tokens
-    // const tokens = TokenService.generateTokens({ username, email });
-    // await TokenService.saveToken(email, tokens.refreshToken);
+    const { username } = rows[0];
 
-    // return tokens;
+    // Generating JWT tokens
+    const tokens = TokenService.generateTokens({ username, email });
+    await TokenService.saveToken(email, tokens.refreshToken);
 
-    const tokenData = createToken(rows[0]);
-    const cookie = createCookie(tokenData);
-    return { cookie, findUser: rows[0] };
+    const cookie = createCookie(tokens.refreshToken, 60 * 60 * 24 * 7);
+    return { cookie, loginData: { username, email, accessToken: tokens.accessToken } };
   }
 
   public async logout(userData: User): Promise<User> {

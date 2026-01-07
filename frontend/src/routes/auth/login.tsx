@@ -21,6 +21,8 @@ export const Route = createFileRoute("/auth/login")({
   component: RouteComponent,
 });
 
+const LOCK_TIME = 1500; // ms
+
 function RouteComponent() {
   const [transitionActive, setTransitionActive] =
     React.useState<boolean>(false);
@@ -36,15 +38,7 @@ function RouteComponent() {
   } = useForm<LoginInputs>({ resolver: yupResolver(loginSchema) });
 
   // When crenetials are incorrect, lock window to prevents DOS
-  const LOCK_TIME = 1500; //ms
   const [windowLocked, setWindowLocked] = React.useState(false);
-  const lockWindow = () => {
-    setWindowLocked(true);
-
-    setTimeout(() => {
-      setWindowLocked(false);
-    }, LOCK_TIME);
-  };
 
   // Animation of leaving
   const leavePage = (to: string) => {
@@ -69,7 +63,21 @@ function RouteComponent() {
   };
 
   // Send data to the server, once validation is done
-  const processSubmit = useAuthStore.use.login();
+  const login = useAuthStore.use.login();
+
+  const processSubmit = async (data: LoginInputs) => {
+    const res = await login(data, () => processTransition());
+    if (res) {
+      setWindowLocked(true);
+
+      setTimeout(() => {
+        setWindowLocked(false);
+        setServerError(res);
+      }, LOCK_TIME);
+    } else {
+      setServerError("");
+    }
+  };
 
   return (
     <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
@@ -82,9 +90,7 @@ function RouteComponent() {
         <Card.Content>
           <form
             className="flex justify-center items-center flex-col gap-8"
-            onSubmit={handleSubmit((i) =>
-              processSubmit(i, processTransition, lockWindow)
-            )}
+            onSubmit={handleSubmit(processSubmit)}
           >
             <div className="w-80">
               <FormField
