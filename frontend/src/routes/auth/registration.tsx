@@ -11,6 +11,7 @@ import { registrartionSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
 import useAuthStore from "@/store/authStore";
 import ServerError from "@/components/auth/ServerError";
+import LoaderBlock from "@/components/auth/LoaderBlock";
 
 export type RegistrationInputs = {
   username: string;
@@ -21,6 +22,8 @@ export type RegistrationInputs = {
 export const Route = createFileRoute("/auth/registration")({
   component: RouteComponent,
 });
+
+const LOCK_TIME = 1500; // ms
 
 function RouteComponent() {
   const navigate = useNavigate({ from: "/auth/registration" });
@@ -35,6 +38,9 @@ function RouteComponent() {
   } = useForm<RegistrationInputs>({
     resolver: yupResolver(registrartionSchema),
   });
+
+  // Prevent DOS by locking window when email is already taken
+  const [windowLocked, setWindowLocked] = React.useState(false);
 
   // Animation of leaving
   const leavePage = (to: string) => {
@@ -54,11 +60,21 @@ function RouteComponent() {
 
   const processSubmit = async (data: RegistrationInputs) => {
     const res = await signup(data, () => leavePage("/auth/login"));
-    setServerError(res ? res : "");
+    if (res) {
+      setWindowLocked(true);
+
+      setTimeout(() => {
+        setWindowLocked(false);
+        setServerError(res);
+      }, LOCK_TIME);
+    } else {
+      setServerError("");
+    }
   };
 
   return (
     <AuthEnvironment transitionActive={false} blockScope={scope}>
+      {windowLocked && <LoaderBlock />}
       <Card className="p-4">
         <Card.Title className="text-center">
           Welcome to <Branding />!
