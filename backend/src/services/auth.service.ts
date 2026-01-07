@@ -1,13 +1,9 @@
 import { hash, compare } from 'bcrypt';
-import { sign } from 'jsonwebtoken';
 import { Service } from 'typedi';
-import { SECRET_KEY } from '@config';
 import pg from '@database';
 import { HttpException } from '@exceptions/httpException';
-import { DataStoredInToken } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
 import TokenService from './token.service';
-import { Tokens } from '@/interfaces/tokens.interface';
 
 const createCookie = (token: string, maxAge: number): string => {
   return `Authorization=${token}; HttpOnly; Max-Age=${maxAge};`;
@@ -80,25 +76,8 @@ export class AuthService {
     return { cookie, loginData: { username, email, accessToken: tokens.accessToken } };
   }
 
-  public async logout(userData: User): Promise<User> {
-    const { email, password } = userData;
-
-    const { rows, rowCount } = await pg.query(
-      `
-    SELECT
-        "email",
-        "password"
-      FROM
-        users
-      WHERE
-        "email" = $1
-      AND
-        "password" = $2
-    `,
-      [email, password],
-    );
-    if (!rowCount) throw new HttpException(409, "User doesn't exist");
-
-    return rows[0];
+  public async logout(userData: User): Promise<void> {
+    const { email } = userData;
+    await TokenService.removeToken(email);
   }
 }

@@ -19,6 +19,7 @@ interface AuthActions {
     proceed: () => void
   ) => Promise<string | void>;
   login: (inputs: LoginInputs, proceed: () => void) => Promise<string | void>;
+  logout: () => Promise<void>;
 }
 
 const useAuthStoreBase = create<AuthState & AuthActions>()(
@@ -58,6 +59,16 @@ const useAuthStoreBase = create<AuthState & AuthActions>()(
             return "Internal server error!";
           }
         }
+      }
+    },
+    logout: async () => {
+      try {
+        await $api.get("/logout");
+
+        localStorage.removeItem("accessToken");
+        set(() => ({ userData: { username: "", email: "" } }));
+      } catch (e) {
+        console.log(e);
       }
     },
   }))

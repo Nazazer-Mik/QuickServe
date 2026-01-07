@@ -21,9 +21,9 @@ class TokenService {
     await pg.query('UPDATE users SET refresh_token=$1 WHERE email=$2;', [refreshToken, email]);
   }
 
-  //   static async removeToken(email: string) {
-  //     await CredentialsModel.removeRefreshToken(email);
-  //   }
+  static async removeToken(email: string) {
+    await pg.query('UPDATE users SET "refresh_token" = null WHERE "email" = $1', [email]);
+  }
 
   //   static async validateAccessToken(token: string) {
   //     try {

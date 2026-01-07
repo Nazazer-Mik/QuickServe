@@ -6,7 +6,6 @@ import { AuthService } from '@services/auth.service';
 import { CreateUserDto } from '@/dtos/users.dto';
 import { validate } from 'class-validator';
 import { ValidationException } from '@/exceptions/validationException';
-import { Tokens } from '@/interfaces/tokens.interface';
 
 export class AuthController {
   public auth = Container.get(AuthService);
@@ -45,11 +44,11 @@ export class AuthController {
 
   public logOut = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userData: User = req.user;
-      const logOutUserData: User = await this.auth.logout(userData);
+      const userData: User = req.body;
+      await this.auth.logout(userData);
 
       res.setHeader('Set-Cookie', ['Authorization=; Max-age=0']);
-      res.status(200).json({ data: logOutUserData, message: 'logout' });
+      res.status(200).send('Ok');
     } catch (error) {
       next(error);
     }
