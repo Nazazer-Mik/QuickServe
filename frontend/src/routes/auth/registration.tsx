@@ -10,6 +10,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { registrartionSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
 import useAuthStore from "@/store/authStore";
+import ServerError from "@/components/auth/ServerError";
 
 export type RegistrationInputs = {
   username: string;
@@ -22,10 +23,9 @@ export const Route = createFileRoute("/auth/registration")({
 });
 
 function RouteComponent() {
-  const [transitionActive, setTransitionActive] =
-    React.useState<boolean>(false);
   const navigate = useNavigate({ from: "/auth/registration" });
   const [scope, animate] = useAnimate();
+  const [serverError, setServerError] = React.useState("");
 
   // Form data
   const {
@@ -49,20 +49,16 @@ function RouteComponent() {
     }, 800);
   };
 
-  // Once registration is successful complete animations and forward to home page
-  const processTransition = () => {
-    setTransitionActive(true);
+  // Send data to the server, once validation is done
+  const signup = useAuthStore.use.registration();
 
-    setTimeout(() => {
-      leavePage("/home");
-    }, 1300);
+  const processSubmit = async (data: RegistrationInputs) => {
+    const res = await signup(data, () => leavePage("/auth/login"));
+    setServerError(res ? res : "");
   };
 
-  // Send data to the server, once validation is done
-  const processSubmit = useAuthStore.use.registration();
-
   return (
-    <AuthEnvironment transitionActive={transitionActive} blockScope={scope}>
+    <AuthEnvironment transitionActive={false} blockScope={scope}>
       <Card className="p-4">
         <Card.Title className="text-center">
           Welcome to <Branding />!
@@ -70,7 +66,7 @@ function RouteComponent() {
         <Card.Content>
           <form
             className="flex justify-center items-center flex-col gap-8"
-            onSubmit={handleSubmit((i) => processSubmit(i, processTransition))}
+            onSubmit={handleSubmit(processSubmit)}
           >
             <div className="w-80">
               <FormField
@@ -109,6 +105,8 @@ function RouteComponent() {
                 .
               </p>
             </div>
+
+            <ServerError>{serverError}</ServerError>
 
             <Button type="submit">Submit</Button>
           </form>

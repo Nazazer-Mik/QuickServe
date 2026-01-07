@@ -10,6 +10,7 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { loginSchema } from "@/services/auth/validation";
 import FormField from "@/components/auth/FormField";
 import useAuthStore from "@/store/authStore";
+import ServerError from "@/components/auth/ServerError";
 
 export type LoginInputs = {
   email: string;
@@ -25,6 +26,7 @@ function RouteComponent() {
     React.useState<boolean>(false);
   const navigate = useNavigate({ from: "/auth/login" });
   const [scope, animate] = useAnimate();
+  const [serverError, setServerError] = React.useState("");
 
   // Form data
   const {
@@ -113,6 +115,8 @@ function RouteComponent() {
                 .
               </p>
             </div>
+
+            <ServerError>{serverError}</ServerError>
 
             <Button type="submit">Login</Button>
           </form>

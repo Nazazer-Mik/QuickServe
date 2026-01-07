@@ -14,7 +14,7 @@ interface AuthActions {
   registration: (
     inputs: RegistrationInputs,
     proceed: () => void
-  ) => Promise<void>;
+  ) => Promise<string | void>;
   login: (
     inputs: LoginInputs,
     proceed: () => void,
@@ -27,25 +27,29 @@ const useAuthStoreBase = create<AuthState & AuthActions>((set) => ({
   email: "",
   registration: async (inputs, proceed) => {
     try {
-      const res = await $api.post("/registration", inputs);
-
-      console.log(res);
-
-      // proceed();
+      await $api.post("/registration", inputs);
+      proceed();
     } catch (e) {
       if (e instanceof AxiosError) {
+        if (e.status === 409) {
+          return "This email already exists!";
+        }
         console.log(e);
       }
     }
   },
   login: async (inputs, proceed, lock) => {
     try {
-      //   const res = await $api.post("/login", inputs);
+      const res = await $api.post("/login", inputs);
+
+      // NEED TO SAVE TOKENS
 
       proceed();
     } catch (e) {
       if (e instanceof AxiosError) {
         console.log(e);
+
+        // NEED TO DISPLAY SERVER ERRORS
       }
     }
   },

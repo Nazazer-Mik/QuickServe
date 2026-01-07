@@ -1,9 +1,13 @@
+import { JWT_ACCESS_KEY, JWT_REFRESH_KEY } from '@/config';
+import { User } from '@/interfaces/users.interface';
 import jwt from 'jsonwebtoken';
+import pg from '@database';
+import { Tokens } from '@/interfaces/tokens.interface';
 
 class TokenService {
-  static async generateTokens(payload: SafeUser) {
-    const accessToken = await this.#generateAccessToken(payload);
-    const refreshToken = await jwt.sign(payload, process.env.JWT_REFRESH_KEY as string, {
+  static generateTokens(payload: User): Tokens {
+    const accessToken = this.#generateAccessToken(payload);
+    const refreshToken = jwt.sign(payload, JWT_REFRESH_KEY, {
       expiresIn: '7d',
     });
 
@@ -13,9 +17,9 @@ class TokenService {
     };
   }
 
-  //   static async saveToken(email: string, refreshToken: string) {
-  //     await CredentialsModel.replaceRefreshToken(email, refreshToken);
-  //   }
+  static async saveToken(email: string, refreshToken: string) {
+    await pg.query('UPDATE users SET refresh_token=$1 WHERE email=$2;', [refreshToken, email]);
+  }
 
   //   static async removeToken(email: string) {
   //     await CredentialsModel.removeRefreshToken(email);
@@ -37,8 +41,8 @@ class TokenService {
   //     }
   //   }
 
-  static async #generateAccessToken(payload: SafeUser) {
-    return await jwt.sign(payload, process.env.JWT_ACCESS_KEY as string, {
+  static #generateAccessToken(payload: User) {
+    return jwt.sign(payload, JWT_ACCESS_KEY, {
       expiresIn: '30m',
     });
   }

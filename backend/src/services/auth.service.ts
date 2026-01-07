@@ -6,6 +6,8 @@ import pg from '@database';
 import { HttpException } from '@exceptions/httpException';
 import { DataStoredInToken, TokenData } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
+import TokenService from './token.service';
+import { Tokens } from '@/interfaces/tokens.interface';
 
 const createToken = (user: User): TokenData => {
   const dataStoredInToken: DataStoredInToken = { id: user.id };
@@ -20,7 +22,7 @@ const createCookie = (tokenData: TokenData): string => {
 
 @Service()
 export class AuthService {
-  public async signup(userData: User): Promise<User> {
+  public async signup(userData: User): Promise<void> {
     const { username, email, password } = userData;
 
     // Check email is free for allocation
@@ -38,9 +40,6 @@ export class AuthService {
     );
     if (findUser[0].exists) throw new HttpException(409, `This email ${userData.email} already exists`);
 
-    // GENERATE TOKENS HERE
-    //
-
     // Paste data into DB
     const hashedPassword = await hash(password, 10);
     await pg.query(
@@ -55,8 +54,6 @@ export class AuthService {
       `,
       [username, email, hashedPassword],
     );
-
-    return { username, email, password }; // NEED TO CHANGE THIS TO RETURN TOKENS
   }
 
   public async login(userData: User): Promise<{ cookie: string; findUser: User }> {
@@ -78,6 +75,12 @@ export class AuthService {
 
     const isPasswordMatching: boolean = await compare(password, rows[0].password);
     if (!isPasswordMatching) throw new HttpException(409, "You're password not matching");
+
+    // // Generating JWT tokens
+    // const tokens = TokenService.generateTokens({ username, email });
+    // await TokenService.saveToken(email, tokens.refreshToken);
+
+    // return tokens;
 
     const tokenData = createToken(rows[0]);
     const cookie = createCookie(tokenData);

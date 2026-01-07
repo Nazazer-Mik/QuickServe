@@ -6,6 +6,7 @@ import { AuthService } from '@services/auth.service';
 import { CreateUserDto } from '@/dtos/users.dto';
 import { validate } from 'class-validator';
 import { ValidationException } from '@/exceptions/validationException';
+import { Tokens } from '@/interfaces/tokens.interface';
 
 export class AuthController {
   public auth = Container.get(AuthService);
@@ -22,10 +23,9 @@ export class AuthController {
       }
 
       // Finishing registration and returning userData/tokens
-      const signUpUserData: User = await this.auth.signup(userData);
+      await this.auth.signup(userData);
 
-      // res.status(201).json({ data: signUpUserData, message: 'signup' });
-      res.send('Ok');
+      res.status(201).send('Success');
     } catch (error) {
       next(error);
     }
@@ -35,6 +35,13 @@ export class AuthController {
     try {
       const userData: User = req.body;
       const { cookie, findUser } = await this.auth.login(userData);
+
+      // res.cookie('refreshToken', tokens.refreshToken, {
+      //         httpOnly: true,
+      //         maxAge: 1000 * 3600 * 24 * 7,
+      //       }); // 7 days
+
+      //       res.status(200).json({ userData: { username: userData.username, email: userData.email }, accessToken: tokens.accessToken });
 
       res.setHeader('Set-Cookie', [cookie]);
       res.status(200).json({ data: findUser, message: 'login' });
