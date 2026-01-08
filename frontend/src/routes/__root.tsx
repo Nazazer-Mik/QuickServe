@@ -1,9 +1,40 @@
-import { Outlet, createRootRoute } from "@tanstack/react-router";
+import {
+  Outlet,
+  createRootRoute,
+  useLocation,
+  useNavigate,
+} from "@tanstack/react-router";
 import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
+import React from "react";
+import useAuthStore from "@/store/authStore";
 
 export const Route = createRootRoute({
-  component: () => (
+  component: RootComponent,
+});
+
+function RootComponent() {
+  const navigate = useNavigate({ from: "/" });
+  const location = useLocation().pathname;
+  const logOut = useAuthStore.use.logout();
+
+  React.useEffect(() => {
+    (async () => {
+      const accessToken = localStorage.getItem("accessToken");
+
+      if (
+        !accessToken &&
+        location !== "/" &&
+        location !== "/auth/login" &&
+        location !== "/auth/registration"
+      ) {
+        await logOut();
+        await navigate({ to: "/auth/login" });
+      }
+    })();
+  }, []);
+
+  return (
     <>
       <Outlet />
       {/* <TanStackDevtools
@@ -18,5 +49,5 @@ export const Route = createRootRoute({
         ]}
       /> */}
     </>
-  ),
-});
+  );
+}
