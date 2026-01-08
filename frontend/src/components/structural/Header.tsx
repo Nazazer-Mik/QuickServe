@@ -2,14 +2,16 @@ import { motion } from "motion/react";
 import { Text } from "../retroui/Text";
 import { Link } from "@tanstack/react-router";
 
-export default function Header() {
+export default function Header({ appear = false }: { appear?: boolean }) {
   const TOP_SPACING = 110;
   const BORDER_WIDTH = 3;
 
+  const top = "-" + (TOP_SPACING + BORDER_WIDTH) + "px";
+
   return (
     <motion.div
-      className="absolute -top-100 left-[50vw] translate-x-[-20vw]"
-      animate={{ top: "-" + (TOP_SPACING + BORDER_WIDTH) + "px" }}
+      className={`absolute ${appear ? "-top-100" : "-top-[113px]"} left-[50vw] translate-x-[-20vw]`}
+      animate={{ top }}
       transition={{ type: "spring", bounce: 0.4, duration: 1.1 }}
     >
       <div
@@ -25,7 +27,14 @@ export default function Header() {
               className="text-main-black cursor-pointer hover:underline decoration-main-yellow"
               key={pageName}
             >
-              <Link to={"/auth/registration"}>{pageName}</Link>
+              <Link
+                to={"/" + pageName.toLowerCase()}
+                activeProps={{
+                  className: "underline decoration-main-red",
+                }}
+              >
+                {pageName}
+              </Link>
             </Text>
           ))}
         </div>

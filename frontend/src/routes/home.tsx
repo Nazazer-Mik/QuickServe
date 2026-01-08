@@ -6,9 +6,11 @@ export const Route = createFileRoute("/home")({
 });
 
 function RouteComponent() {
+  const playHeaderAnimation = true;
+
   return (
     <div className="w-screen min-h-screen bg-main-white">
-      <Header />
+      <Header appear={true} />
     </div>
   );
 }
