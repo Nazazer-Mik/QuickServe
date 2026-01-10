@@ -8,7 +8,7 @@ export const Route = createFileRoute("/profile")({
 function RouteComponent() {
   return (
     <div className="w-screen min-h-screen bg-main-white">
-      <Header appear />
+      <Header />
     </div>
   );
 }

@@ -1,4 +1,5 @@
 import Header from "@/components/structural/Header";
+import useHistoryStore from "@/store/historyStore";
 import { createFileRoute } from "@tanstack/react-router";
 
 export const Route = createFileRoute("/home")({
@@ -7,10 +8,11 @@ export const Route = createFileRoute("/home")({
 
 function RouteComponent() {
   const playHeaderAnimation = true;
+  const { previous: prevPage } = useHistoryStore();
 
   return (
     <div className="w-screen min-h-screen bg-main-white">
-      <Header appear={true} />
+      <Header appear={prevPage === "/auth/login"} />
     </div>
   );
 }

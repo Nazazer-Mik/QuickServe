@@ -8,6 +8,7 @@ import { TanStackRouterDevtoolsPanel } from "@tanstack/react-router-devtools";
 import { TanStackDevtools } from "@tanstack/react-devtools";
 import React from "react";
 import useAuthStore from "@/store/authStore";
+import { HistoryTracker } from "@/components/HistoryTracker";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -36,6 +37,7 @@ function RootComponent() {
 
   return (
     <>
+      <HistoryTracker />
       <Outlet />
       {/* <TanStackDevtools
         config={{
