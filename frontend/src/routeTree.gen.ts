@@ -11,8 +11,8 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as ServersRouteImport } from './routes/servers'
 import { Route as ProfileRouteImport } from './routes/profile'
+import { Route as MembershipsRouteImport } from './routes/memberships'
 import { Route as HomeRouteImport } from './routes/home'
-import { Route as GamesRouteImport } from './routes/games'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthRegistrationRouteImport } from './routes/auth/registration'
@@ -28,14 +28,14 @@ const ProfileRoute = ProfileRouteImport.update({
   path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
+const MembershipsRoute = MembershipsRouteImport.update({
+  id: '/memberships',
+  path: '/memberships',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const HomeRoute = HomeRouteImport.update({
   id: '/home',
   path: '/home',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const GamesRoute = GamesRouteImport.update({
-  id: '/games',
-  path: '/games',
   getParentRoute: () => rootRouteImport,
 } as any)
 const FaqRoute = FaqRouteImport.update({
@@ -62,8 +62,8 @@ const AuthLoginRoute = AuthLoginRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
-  '/games': typeof GamesRoute
   '/home': typeof HomeRoute
+  '/memberships': typeof MembershipsRoute
   '/profile': typeof ProfileRoute
   '/servers': typeof ServersRoute
   '/auth/login': typeof AuthLoginRoute
@@ -72,8 +72,8 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
-  '/games': typeof GamesRoute
   '/home': typeof HomeRoute
+  '/memberships': typeof MembershipsRoute
   '/profile': typeof ProfileRoute
   '/servers': typeof ServersRoute
   '/auth/login': typeof AuthLoginRoute
@@ -83,8 +83,8 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/': typeof IndexRoute
   '/faq': typeof FaqRoute
-  '/games': typeof GamesRoute
   '/home': typeof HomeRoute
+  '/memberships': typeof MembershipsRoute
   '/profile': typeof ProfileRoute
   '/servers': typeof ServersRoute
   '/auth/login': typeof AuthLoginRoute
@@ -95,8 +95,8 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/faq'
-    | '/games'
     | '/home'
+    | '/memberships'
     | '/profile'
     | '/servers'
     | '/auth/login'
@@ -105,8 +105,8 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/faq'
-    | '/games'
     | '/home'
+    | '/memberships'
     | '/profile'
     | '/servers'
     | '/auth/login'
@@ -115,8 +115,8 @@ export interface FileRouteTypes {
     | '__root__'
     | '/'
     | '/faq'
-    | '/games'
     | '/home'
+    | '/memberships'
     | '/profile'
     | '/servers'
     | '/auth/login'
@@ -126,8 +126,8 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   FaqRoute: typeof FaqRoute
-  GamesRoute: typeof GamesRoute
   HomeRoute: typeof HomeRoute
+  MembershipsRoute: typeof MembershipsRoute
   ProfileRoute: typeof ProfileRoute
   ServersRoute: typeof ServersRoute
   AuthLoginRoute: typeof AuthLoginRoute
@@ -150,18 +150,18 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/memberships': {
+      id: '/memberships'
+      path: '/memberships'
+      fullPath: '/memberships'
+      preLoaderRoute: typeof MembershipsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/home': {
       id: '/home'
       path: '/home'
       fullPath: '/home'
       preLoaderRoute: typeof HomeRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/games': {
-      id: '/games'
-      path: '/games'
-      fullPath: '/games'
-      preLoaderRoute: typeof GamesRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/faq': {
@@ -198,8 +198,8 @@ declare module '@tanstack/react-router' {
 const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   FaqRoute: FaqRoute,
-  GamesRoute: GamesRoute,
   HomeRoute: HomeRoute,
+  MembershipsRoute: MembershipsRoute,
   ProfileRoute: ProfileRoute,
   ServersRoute: ServersRoute,
   AuthLoginRoute: AuthLoginRoute,

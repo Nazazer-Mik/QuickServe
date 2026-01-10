@@ -21,22 +21,24 @@ export default function Header({ appear = false }: { appear?: boolean }) {
         <div
           className={`absolute inset-x-0 bottom-0 top-[110px] flex items-center justify-evenly`}
         >
-          {["Home", "Games", "Servers", "FAQ", "Profile"].map((pageName) => (
-            <Text
-              as="h4"
-              className="text-main-black cursor-pointer hover:underline decoration-main-yellow"
-              key={pageName}
-            >
-              <Link
-                to={"/" + pageName.toLowerCase()}
-                activeProps={{
-                  className: "underline decoration-main-red",
-                }}
+          {["Home", "Servers", "FAQ", "Memberships", "Profile"].map(
+            (pageName) => (
+              <Text
+                as="h4"
+                className="text-main-black cursor-pointer hover:underline decoration-main-yellow"
+                key={pageName}
               >
-                {pageName}
-              </Link>
-            </Text>
-          ))}
+                <Link
+                  to={"/" + pageName.toLowerCase()}
+                  activeProps={{
+                    className: "underline decoration-main-yellow",
+                  }}
+                >
+                  {pageName}
+                </Link>
+              </Text>
+            )
+          )}
         </div>
       </div>
     </motion.div>

@@ -7,7 +7,6 @@ export const Route = createFileRoute("/home")({
 });
 
 function RouteComponent() {
-  const playHeaderAnimation = true;
   const { previous: prevPage } = useHistoryStore();
 
   return (
