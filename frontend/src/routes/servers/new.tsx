@@ -5,5 +5,7 @@ export const Route = createFileRoute("/servers/new")({
 });
 
 function RouteComponent() {
-  return <div>Hello "/servers/new"!</div>;
+  return (
+    <div className="w-screen min-h-screen overflow-hidden bg-linear-to-br from-cyan-500 to-green-500 bg-size-[300%] animate-bgmovement"></div>
+  );
 }

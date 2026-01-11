@@ -190,6 +190,18 @@
   --color-main-black: var(--main-black);
   --color-main-blue: var(--main-blue);
   --color-main-red: var(--main-red);
+
+  --animate-bgmovement: bgmovement 8s ease infinite;
+
+  @keyframes bgmovement {
+    0%,
+    100% {
+      background-position: 0% 50%;
+    }
+    50% {
+      background-position: 100% 50%;
+    }
+  }
 }
 
 :root {

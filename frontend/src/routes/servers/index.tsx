@@ -40,12 +40,14 @@ function RouteComponent() {
     setPageVisible(false);
 
     setTimeout(() => {
-      // navigate({ to: "/servers/new" });
+      navigate({ to: "/servers/new" });
     }, 1000);
   };
 
   return (
-    <div className="w-screen min-h-screen bg-main-white overflow-hidden">
+    <div
+      className={`w-screen min-h-screen overflow-hidden bg-linear-to-br bg-size-[300%] ${pageVisible ? "from-main-white to-main-white" : "from-cyan-500 to-green-500"} transition-colors duration-600 ease-out delay-500`}
+    >
       <ExitAnimationWrapper show={pageVisible} exitDelay={0.3}>
         <Header />
         <HeaderSpacer />

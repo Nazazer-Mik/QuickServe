@@ -50,9 +50,9 @@ const ServersIndexRoute = ServersIndexRouteImport.update({
   getParentRoute: () => rootRouteImport,
 } as any)
 const ServersNewRoute = ServersNewRouteImport.update({
-  id: '/new',
-  path: '/new',
-  getParentRoute: () => ServersRoute,
+  id: '/servers/new',
+  path: '/servers/new',
+  getParentRoute: () => rootRouteImport,
 } as any)
 const AuthRegistrationRoute = AuthRegistrationRouteImport.update({
   id: '/auth/registration',
@@ -143,6 +143,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegistrationRoute: typeof AuthRegistrationRoute
+  ServersNewRoute: typeof ServersNewRoute
   ServersIndexRoute: typeof ServersIndexRoute
 }
 
@@ -192,10 +193,10 @@ declare module '@tanstack/react-router' {
     }
     '/servers/new': {
       id: '/servers/new'
-      path: '/new'
+      path: '/servers/new'
       fullPath: '/servers/new'
       preLoaderRoute: typeof ServersNewRouteImport
-      parentRoute: typeof ServersRoute
+      parentRoute: typeof rootRouteImport
     }
     '/auth/registration': {
       id: '/auth/registration'
@@ -222,6 +223,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegistrationRoute: AuthRegistrationRoute,
+  ServersNewRoute: ServersNewRoute,
   ServersIndexRoute: ServersIndexRoute,
 }
 export const routeTree = rootRouteImport
