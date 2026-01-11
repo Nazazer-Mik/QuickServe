@@ -34,7 +34,7 @@ export default function ServerPreview(props: IServerPreviewProps) {
             ? `Players: ${props.players.current}/${props.players.max}`
             : "Offline"}
         </p>
-        <Switch id="notification" className="bg-main-white" />
+        <Switch id="notification" className="bg-main-white" checked={enabled} />
       </div>
     </div>
   );
