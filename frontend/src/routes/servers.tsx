@@ -33,19 +33,14 @@ function RouteComponent() {
 
           <hr className="h-[3px] bg-main-black mb-5" />
 
-          <div className="mt-10 space-y-3">
+          <div className="mt-12 space-y-3">
             <ServerPreview
               game="Minecraft"
               version="v1.23.5"
               players={{ current: 2, max: 10 }}
               enabled
             />
-            <ServerPreview
-              game="Terraria"
-              version="v1.3.21"
-              players={{ current: 2, max: 10 }}
-              enabled={false}
-            />
+            <ServerPreview game="Terraria" version="v1.3.21" enabled={false} />
           </div>
         </div>
       </div>
