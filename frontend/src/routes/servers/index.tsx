@@ -5,7 +5,7 @@ import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { FaPlus } from "react-icons/fa6";
-import { AnimatePresence, motion } from "motion/react";
+import { motion } from "motion/react";
 import AnimatedList from "@/components/structural/AnimatedList";
 import React from "react";
 import ExitAnimationWrapper from "@/components/servers/ExitAnimationWrapper";
