@@ -7,11 +7,11 @@ interface AnimatedListProps {
 export default function AnimatedList({ list }: AnimatedListProps) {
   return list.map((item, i) => (
     <motion.div
-      initial={{ opacity: 0, translateY: "-20px" }} // -15px
+      initial={{ opacity: 0, translateY: "-20px" }}
       animate={{ opacity: 1, translateY: 0 }}
       transition={{
         type: "tween",
-        duration: 0.25, //0.8
+        duration: 0.3,
         delay: 0.3 + i * 0.15 - i * 0.05,
       }}
     >

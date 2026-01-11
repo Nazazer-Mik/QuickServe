@@ -9,20 +9,16 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as ServersRouteImport } from './routes/servers'
 import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as MembershipsRouteImport } from './routes/memberships'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as FaqRouteImport } from './routes/faq'
 import { Route as IndexRouteImport } from './routes/index'
+import { Route as ServersIndexRouteImport } from './routes/servers/index'
+import { Route as ServersNewRouteImport } from './routes/servers/new'
 import { Route as AuthRegistrationRouteImport } from './routes/auth/registration'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 
-const ServersRoute = ServersRouteImport.update({
-  id: '/servers',
-  path: '/servers',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ProfileRoute = ProfileRouteImport.update({
   id: '/profile',
   path: '/profile',
@@ -48,6 +44,16 @@ const IndexRoute = IndexRouteImport.update({
   path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServersIndexRoute = ServersIndexRouteImport.update({
+  id: '/servers/',
+  path: '/servers/',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ServersNewRoute = ServersNewRouteImport.update({
+  id: '/new',
+  path: '/new',
+  getParentRoute: () => ServersRoute,
+} as any)
 const AuthRegistrationRoute = AuthRegistrationRouteImport.update({
   id: '/auth/registration',
   path: '/auth/registration',
@@ -65,9 +71,10 @@ export interface FileRoutesByFullPath {
   '/home': typeof HomeRoute
   '/memberships': typeof MembershipsRoute
   '/profile': typeof ProfileRoute
-  '/servers': typeof ServersRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/registration': typeof AuthRegistrationRoute
+  '/servers/new': typeof ServersNewRoute
+  '/servers': typeof ServersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -75,9 +82,10 @@ export interface FileRoutesByTo {
   '/home': typeof HomeRoute
   '/memberships': typeof MembershipsRoute
   '/profile': typeof ProfileRoute
-  '/servers': typeof ServersRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/registration': typeof AuthRegistrationRoute
+  '/servers/new': typeof ServersNewRoute
+  '/servers': typeof ServersIndexRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -86,9 +94,10 @@ export interface FileRoutesById {
   '/home': typeof HomeRoute
   '/memberships': typeof MembershipsRoute
   '/profile': typeof ProfileRoute
-  '/servers': typeof ServersRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/registration': typeof AuthRegistrationRoute
+  '/servers/new': typeof ServersNewRoute
+  '/servers/': typeof ServersIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -98,9 +107,10 @@ export interface FileRouteTypes {
     | '/home'
     | '/memberships'
     | '/profile'
-    | '/servers'
     | '/auth/login'
     | '/auth/registration'
+    | '/servers/new'
+    | '/servers'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -108,9 +118,10 @@ export interface FileRouteTypes {
     | '/home'
     | '/memberships'
     | '/profile'
-    | '/servers'
     | '/auth/login'
     | '/auth/registration'
+    | '/servers/new'
+    | '/servers'
   id:
     | '__root__'
     | '/'
@@ -118,9 +129,10 @@ export interface FileRouteTypes {
     | '/home'
     | '/memberships'
     | '/profile'
-    | '/servers'
     | '/auth/login'
     | '/auth/registration'
+    | '/servers/new'
+    | '/servers/'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -129,20 +141,13 @@ export interface RootRouteChildren {
   HomeRoute: typeof HomeRoute
   MembershipsRoute: typeof MembershipsRoute
   ProfileRoute: typeof ProfileRoute
-  ServersRoute: typeof ServersRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegistrationRoute: typeof AuthRegistrationRoute
+  ServersIndexRoute: typeof ServersIndexRoute
 }
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/servers': {
-      id: '/servers'
-      path: '/servers'
-      fullPath: '/servers'
-      preLoaderRoute: typeof ServersRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/profile': {
       id: '/profile'
       path: '/profile'
@@ -178,6 +183,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/servers/': {
+      id: '/servers/'
+      path: '/servers'
+      fullPath: '/servers'
+      preLoaderRoute: typeof ServersIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/servers/new': {
+      id: '/servers/new'
+      path: '/new'
+      fullPath: '/servers/new'
+      preLoaderRoute: typeof ServersNewRouteImport
+      parentRoute: typeof ServersRoute
+    }
     '/auth/registration': {
       id: '/auth/registration'
       path: '/auth/registration'
@@ -201,9 +220,9 @@ const rootRouteChildren: RootRouteChildren = {
   HomeRoute: HomeRoute,
   MembershipsRoute: MembershipsRoute,
   ProfileRoute: ProfileRoute,
-  ServersRoute: ServersRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegistrationRoute: AuthRegistrationRoute,
+  ServersIndexRoute: ServersIndexRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)
