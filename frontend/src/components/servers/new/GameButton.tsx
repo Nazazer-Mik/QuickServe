@@ -8,7 +8,7 @@ interface GameButtonProps {
 
 export default function GameButton(props: GameButtonProps) {
   return (
-    <Button className="flex flex-col justify-center items-center aspect-square bg-main-white grayscale-100 hover:grayscale-0">
+    <Button className="flex flex-col justify-center items-center aspect-square bg-main-white grayscale-100 hover:grayscale-0 w-fit">
       <img src={"/src/assets" + props.icon} className="max-w-25 m-5" />
       <Text
         as={"p"}
