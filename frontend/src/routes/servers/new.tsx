@@ -111,10 +111,16 @@ function RouteComponent() {
     5: (
       <>
         <EntranceAnimation delay={0}>
-          <div className="flex flex-col items-center gap-8">
+          <div className="flex flex-col items-center gap-8 w-[40vw]">
             <HeadText>Server created & started! </HeadText>
-            <Text className="font-[Chakra_Petch] text-main-white font-bold text-xl">
-              Connection link: <u onClick={() => copyText(LINK)}>{LINK}</u>
+            <Text className="font-[Space_Grotesk] text-main-white font-bold text-xl flex items-center justify-stretch gap-3 text-nowrap w-full">
+              <div>Copy connection link:</div>
+              <Input
+                onClick={() => copyText(LINK)}
+                value={LINK}
+                className="bg-main-white cursor-pointer shadow-none text-main-black active:bg-main-red block text-center w-full"
+                disabled
+              />
             </Text>
             <Button onClick={exitPage}>Back to server list</Button>
           </div>
