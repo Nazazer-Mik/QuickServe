@@ -1,37 +1,72 @@
-import { Text } from "@/components/retroui/Text";
+import BackButton from "@/components/servers/new/BackButton";
 import { EntranceAnimation } from "@/components/servers/new/EntranceAnimation";
 import GameButton from "@/components/servers/new/GameButton";
-import { createFileRoute } from "@tanstack/react-router";
-import { motion } from "motion/react";
-import { RiArrowLeftLine } from "react-icons/ri";
+import HeadText from "@/components/servers/new/HeadText";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { AnimatePresence } from "motion/react";
+import React, { type ReactNode } from "react";
 
 export const Route = createFileRoute("/servers/new")({
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  // pageNum: 1 - game; 2 - version; 3 - password;
+  const [pageNum, setPageNum] = React.useState(1);
+  const [oldPageNum, setOldPageNum] = React.useState(1);
+  const navigate = useNavigate({ from: "/servers/new" });
+
+  const processBack = () => {
+    if (pageNum === 1) {
+      navigate({ to: "/servers" });
+    } else {
+      setPageNum((s) => s - 1);
+    }
+  };
+
+  const pages: Record<number, ReactNode> = {
+    1: (
+      <>
+        <EntranceAnimation delay={0}>
+          <BackButton onClick={processBack} />
+          <HeadText>Which game would you like to host server for?</HeadText>
+        </EntranceAnimation>
+        <EntranceAnimation delay={0.5}>
+          <div className="grid grid-cols-2 gap-8 w-fit">
+            <GameButton
+              name="Minecraft"
+              icon="/minecraft.png"
+              onClick={() => setPageNum((s) => s + 1)}
+            />
+            <GameButton name="Terraria" icon="/terraria.png" />
+            <GameButton name="Factorio" icon="/factorio.png" />
+            <GameButton name="Mindustry" icon="/mindustry.png" />
+          </div>
+        </EntranceAnimation>
+      </>
+    ),
+    2: (
+      <>
+        <EntranceAnimation delay={0}>
+          <BackButton onClick={processBack} />
+          <HeadText>Which version of server would you like?</HeadText>
+        </EntranceAnimation>
+        <EntranceAnimation delay={0.5}>/</EntranceAnimation>
+      </>
+    ),
+  };
+  const [page, setPage] = React.useState<ReactNode>(pages[pageNum]);
+
+  React.useEffect(() => {
+    setTimeout(() => {
+      setOldPageNum(pageNum);
+      setPage(pages[pageNum]);
+    }, 1000);
+  }, [pageNum]);
+
   return (
     <div className="w-screen min-h-screen overflow-hidden bg-linear-to-br from-cyan-500 to-green-500 bg-size-[300%] animate-bgmovement flex justify-center items-center flex-col">
-      <EntranceAnimation delay={0}>
-        <motion.div className="absolute top-[50%] -left-15 translate-y-[-50%]">
-          <RiArrowLeftLine className="relative w-10 h-10 stroke-[1] text-main-white hover:text-main-yellow ease-out duration-200 cursor-pointer z-2" />
-          <RiArrowLeftLine className="absolute w-10 h-10 stroke-[1] text-main-black translate-y-[-93%] translate-x-[7%] z-1" />
-        </motion.div>
-        <Text
-          as={"h3"}
-          className="text-main-white text-3xl text-shadow-[3px_4px_1px_rgba(0_0_0_/_1)]"
-        >
-          Which game would you like to host server for?
-        </Text>
-      </EntranceAnimation>
-      <EntranceAnimation delay={0.5}>
-        <div className="grid grid-cols-2 gap-8 mt-15 w-fit">
-          <GameButton name="Minecraft" icon="/minecraft.png" />
-          <GameButton name="Terraria" icon="/terraria.png" />
-          <GameButton name="Factorio" icon="/factorio.png" />
-          <GameButton name="Mindustry" icon="/mindustry.png" />
-        </div>
-      </EntranceAnimation>
+      <AnimatePresence>{pageNum === oldPageNum && page}</AnimatePresence>
     </div>
   );
 }
