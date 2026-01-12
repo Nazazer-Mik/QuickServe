@@ -9,7 +9,7 @@ export function EntranceAnimation(props: {
     <motion.div
       initial={{ opacity: 0, translateY: "20px" }}
       animate={{ opacity: 1, translateY: 0 }}
-      exit={{ opacity: 0, translateY: "-20px" }}
+      exit={{ opacity: 0, translateY: "-20px", transitionDuration: 0.5 }}
       transition={{ duration: 0.5, delay: props.delay }}
       className="flex justify-center items-center relative mb-15"
     >

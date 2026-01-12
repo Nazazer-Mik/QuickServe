@@ -9,6 +9,7 @@ import { motion } from "motion/react";
 import AnimatedList from "@/components/structural/AnimatedList";
 import React from "react";
 import ExitAnimationWrapper from "@/components/servers/ExitAnimationWrapper";
+import useHistoryStore from "@/store/historyStore";
 
 export const Route = createFileRoute("/servers/")({
   component: RouteComponent,
