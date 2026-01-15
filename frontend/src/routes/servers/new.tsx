@@ -19,7 +19,7 @@ export const Route = createFileRoute("/servers/new")({
 function RouteComponent() {
   // pageNum: 1 - game; 2 - version; 3 - password;
   // 4 - progress bar; 5 - completed
-  const [pageNum, setPageNum] = React.useState(5);
+  const [pageNum, setPageNum] = React.useState(1);
   const [oldPageNum, setOldPageNum] = React.useState(1);
   const navigate = useNavigate({ from: "/servers/new" });
 
