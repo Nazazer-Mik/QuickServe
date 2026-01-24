@@ -20,6 +20,14 @@ export const Route = createFileRoute("/servers/new")({
   component: RouteComponent,
 });
 
+async function sendCreateReq(pref: Selection) {
+  try {
+    await $api.post("/sessions", pref);
+  } catch (e) {
+    console.log(e);
+  }
+}
+
 function RouteComponent() {
   // Fetching games details
   const games = Route.useLoaderData();
@@ -88,6 +96,7 @@ function RouteComponent() {
 
     // ----------------------------FOR TESTING ONLY----------------------------
     if (pageNum === 4) {
+      sendCreateReq(selection);
       setTimeout(() => {
         nextPage();
       }, 3000);

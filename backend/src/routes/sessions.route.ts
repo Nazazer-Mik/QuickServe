@@ -1,5 +1,6 @@
 import { SessionsController } from '@/controllers/sessions.controller';
 import { Routes } from '@/interfaces/routes.interface';
+import { AuthMiddleware } from '@/middlewares/auth.middleware';
 import { Router } from 'express';
 
 export class SessionsRoute implements Routes {
@@ -11,6 +12,6 @@ export class SessionsRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.post('/sessions', this.sessions.createSession);
+    this.router.post('/sessions', AuthMiddleware, this.sessions.createSession);
   }
 }

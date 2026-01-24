@@ -1,20 +1,24 @@
+import { HttpException } from '@/exceptions/httpException';
+import { RequestWithUser } from '@/interfaces/auth.interface';
 import SessionData from '@/interfaces/sessions.interface';
 import { SessionsService } from '@/services/sessions.service';
-import { NextFunction, Request, Response } from 'express';
+import { NextFunction, Response } from 'express';
 import Container from 'typedi';
 
 export class SessionsController {
   public sessions = Container.get(SessionsService);
 
-  public createSession = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  public createSession = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const sessionsDetails = req.body as SessionData;
-      console.log(sessionsDetails);
 
-      //   const games = await this.games.getAllGames();
-      // INSERT INTO sessions(admin_id_fk, game_id_fk, version_id_fk, password) VALUES(10, 1, 3, 'psk');
+      if (!sessionsDetails.game || !sessionsDetails.version || !sessionsDetails.password) {
+        throw new HttpException(400, 'Missing preferences for game creation.');
+      }
 
-      res.send('OK');
+      await this.sessions.createSession(sessionsDetails, req.user.id);
+
+      res.send('Created');
     } catch (e) {
       next(e);
     }

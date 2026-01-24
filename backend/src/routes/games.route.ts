@@ -1,5 +1,6 @@
 import { GamesController } from '@/controllers/games.controller';
 import { Routes } from '@/interfaces/routes.interface';
+import { AuthMiddleware } from '@/middlewares/auth.middleware';
 import { Router } from 'express';
 
 export class GamesRoute implements Routes {
@@ -11,7 +12,7 @@ export class GamesRoute implements Routes {
   }
 
   private initializeRoutes() {
-    this.router.get('/games', this.games.getGames);
-    this.router.get('/versions', this.games.getVersions);
+    this.router.get('/games', AuthMiddleware, this.games.getGames);
+    this.router.get('/versions', AuthMiddleware, this.games.getVersions);
   }
 }

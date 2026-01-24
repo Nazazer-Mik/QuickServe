@@ -27,7 +27,8 @@ class TokenService {
 
   static async validateAccessToken(token: string): Promise<User | null> {
     try {
-      return (await jwt.verify(token, JWT_ACCESS_KEY)) as User;
+      const user = (await jwt.verify(token, JWT_ACCESS_KEY)) as User;
+      return user;
     } catch (e) {
       return null;
     }
@@ -35,7 +36,8 @@ class TokenService {
 
   static async validateRefreshToken(token: string): Promise<User | null> {
     try {
-      return (await jwt.verify(token, JWT_REFRESH_KEY)) as User;
+      const user = (await jwt.verify(token, JWT_REFRESH_KEY)) as User;
+      return user;
     } catch (e) {
       return null;
     }

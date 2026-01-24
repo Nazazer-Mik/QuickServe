@@ -5,8 +5,8 @@ import { RequestWithUser } from '@interfaces/auth.interface';
 import TokenService from '@/services/token.service';
 
 const getAuthorization = req => {
-  const coockie = req.cookies['Authorization'];
-  if (coockie) return coockie;
+  // const cookie = req.cookies['Authorization'];
+  // if (cookie) return cookie;
 
   const header = req.header('Authorization');
   if (header) return header.split('Bearer ')[1];
@@ -44,6 +44,6 @@ export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: 
       next(new HttpException(401, 'Authentication token missing'));
     }
   } catch (error) {
-    next(new HttpException(401, 'Wrong authentication token'));
+    next(new HttpException(401, 'Corrupted authentication token'));
   }
 };

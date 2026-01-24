@@ -28,7 +28,7 @@ $api.interceptors.response.use(
       try {
         const response = await axios.get(
           `${import.meta.env.VITE_ENDPOINT_ADDRESS}/refresh-auth`,
-          { withCredentials: true }
+          { withCredentials: true },
         );
 
         localStorage.setItem("accessToken", response.data.accessToken);
@@ -40,7 +40,7 @@ $api.interceptors.response.use(
     }
 
     throw error;
-  }
+  },
 );
 
 export default $api;
