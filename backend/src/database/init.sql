@@ -26,6 +26,29 @@ CREATE TABLE versions(
     "version" VARCHAR(64) NOT NULL
 );
 
+CREATE TABLE "servers"(
+    "id" SERIAL PRIMARY KEY,
+    "name" VARCHAR(255) NOT NULL,
+    "location" VARCHAR(255) NOT NULL,
+    "description" TEXT,
+    "cores" SMALLINT NOT NULL,
+    "ram" INTEGER NOT NULL
+);
+
+CREATE TABLE "sessions"(
+    "id" SERIAL PRIMARY KEY,
+    "admin_id_fk" INT REFERENCES users("id") NOT NULL,
+    "game_id_fk" INT REFERENCES games("id") NOT NULL,
+    "version_id_fk" INT REFERENCES versions("id") NOT NULL,
+    "password" VARCHAR(255) NOT NULL,
+    "link" VARCHAR(255),
+    "created_time" TIMESTAMPTZ DEFAULT NOW(),
+    "uptime" BIGINT DEFAULT 0,
+    "players" INTEGER DEFAULT 0,
+    "status" VARCHAR(255) DEFAULT 'creating',
+    "server_id_fk" INT REFERENCES servers("id")
+);
+
 -- Filling up with games --
 INSERT INTO games(name, max_players) VALUES('Minecraft', 25);
 INSERT INTO games(name, max_players) VALUES('Factorio', 12);
