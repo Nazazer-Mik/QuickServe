@@ -12,7 +12,7 @@ import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, WS_PORT, WS_ADDRESS } 
 import { Routes } from '@interfaces/routes.interface';
 import { ErrorMiddleware } from '@middlewares/error.middleware';
 import { logger, stream } from '@utils/logger';
-import { io, Socket } from 'socket.io-client';
+import { WebSocket } from 'ws';
 
 export class App {
   // Standard Express tools
@@ -21,7 +21,7 @@ export class App {
   public port: string | number;
 
   // Socket entity (client type)
-  public socket: Socket;
+  public ws: WebSocket;
 
   constructor(routes: Routes[]) {
     this.app = express();
@@ -32,29 +32,23 @@ export class App {
     this.initializeRoutes(routes);
     this.initializeSwagger();
     this.initializeErrorHandling();
-    this.initializeBasic();
+    this.initializeSockets();
   }
 
-  public initializeBasic() {
+  public initializeSockets() {
     try {
-      this.socket = io(`ws://${WS_ADDRESS}:${WS_PORT}`, {
-        autoConnect: false,
-        reconnection: true,
-        reconnectionAttempts: 5,
-        reconnectionDelay: 2000,
-        transports: ['websocket'], // Exclude HTTP handshake, as the server side is low level and doesn't have it
+      this.ws = new WebSocket(`ws://${WS_ADDRESS}:${WS_PORT}`);
+
+      this.ws.on('open', () => {
+        console.log('Connected to Basic!');
       });
 
-      this.socket.on('connect', () => {
-        console.log('Connected to Basic with Socket ID: ' + this.socket.id);
+      this.ws.on('error', (...msg) => {
+        console.log('Error connecting to WebSocket. Message: ' + msg);
       });
 
-      this.socket.on('connect_error', err => {
-        console.error('Socket error:', err.message);
-      });
-
-      this.socket.on('disconnect', reason => {
-        console.log('Disconnected from Basic! Reason: ' + reason);
+      this.ws.on('close', () => {
+        console.log('Disconnected from Basic!');
       });
     } catch (e) {
       console.log(e);
@@ -70,7 +64,6 @@ export class App {
     });
 
     console.log(`\nConnecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}\n`);
-    this.socket.connect();
   }
 
   public getServer() {
@@ -78,7 +71,7 @@ export class App {
   }
 
   public getSocket() {
-    return this.socket;
+    return this.ws;
   }
 
   private initializeMiddlewares() {
