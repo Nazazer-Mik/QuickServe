@@ -10,3 +10,5 @@ ValidateEnv();
 const app = new App([new AuthRoute(), new UserRoute(), new GamesRoute(), new SessionsRoute()]);
 
 app.listen();
+
+export default app;

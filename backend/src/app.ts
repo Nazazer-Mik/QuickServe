@@ -8,7 +8,7 @@ import hpp from 'hpp';
 import morgan from 'morgan';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, WS_PORT } from '@config';
+import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, WS_PORT, WS_ADDRESS } from '@config';
 import { Routes } from '@interfaces/routes.interface';
 import { ErrorMiddleware } from '@middlewares/error.middleware';
 import { logger, stream } from '@utils/logger';
@@ -32,22 +32,29 @@ export class App {
     this.initializeRoutes(routes);
     this.initializeSwagger();
     this.initializeErrorHandling();
-    this.connectToBasic();
+    this.initializeBasic();
   }
 
-  public connectToBasic() {
+  public initializeBasic() {
     try {
-      this.socket = io(`http://localhost:${WS_PORT}`, {
-        autoConnect: true,
+      this.socket = io(`ws://${WS_ADDRESS}:${WS_PORT}`, {
+        autoConnect: false,
         reconnection: true,
-        reconnectionAttempts: Infinity,
+        reconnectionAttempts: 5,
         reconnectionDelay: 2000,
+        transports: ['websocket'], // Exclude HTTP handshake, as the server side is low level and doesn't have it
       });
+
       this.socket.on('connect', () => {
-        console.log('CONNECTED: ' + this.socket.id);
+        console.log('Connected to Basic with Socket ID: ' + this.socket.id);
       });
+
       this.socket.on('connect_error', err => {
         console.error('Socket error:', err.message);
+      });
+
+      this.socket.on('disconnect', reason => {
+        console.log('Disconnected from Basic! Reason: ' + reason);
       });
     } catch (e) {
       console.log(e);
@@ -61,10 +68,17 @@ export class App {
       logger.info(`🚀 App listening on the port ${this.port}`);
       logger.info(`=================================`);
     });
+
+    console.log(`\nConnecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}\n`);
+    this.socket.connect();
   }
 
   public getServer() {
     return this.app;
+  }
+
+  public getSocket() {
+    return this.socket;
   }
 
   private initializeMiddlewares() {

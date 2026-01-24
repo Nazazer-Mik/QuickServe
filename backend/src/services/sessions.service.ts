@@ -2,10 +2,11 @@ import SessionData from '@/interfaces/sessions.interface';
 import { Service } from 'typedi';
 import pg from '@database';
 import { HttpException } from '@/exceptions/httpException';
+import { Socket } from 'socket.io-client';
 
 @Service()
 export class SessionsService {
-  public async createSession(pref: SessionData, userId: number): Promise<void> {
+  public async createSession(pref: SessionData, userId: number, socket: Socket): Promise<void> {
     // Getting IDs before inserting
     const gameId = (await pg.query('SELECT id FROM games WHERE name = $1;', [pref.game])).rows[0].id;
     if (!gameId) {
@@ -25,6 +26,6 @@ export class SessionsService {
       pref.password,
     ]);
 
-    // TALK TO SEVER CREATOR HERE
+    socket.emit('create-server', pref);
   }
 }
