@@ -8,15 +8,20 @@ import hpp from 'hpp';
 import morgan from 'morgan';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS } from '@config';
+import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, WS_PORT } from '@config';
 import { Routes } from '@interfaces/routes.interface';
 import { ErrorMiddleware } from '@middlewares/error.middleware';
 import { logger, stream } from '@utils/logger';
+import { io, Socket } from 'socket.io-client';
 
 export class App {
+  // Standard Express tools
   public app: express.Application;
   public env: string;
   public port: string | number;
+
+  // Socket entity (client type)
+  public socket: Socket;
 
   constructor(routes: Routes[]) {
     this.app = express();
@@ -27,6 +32,26 @@ export class App {
     this.initializeRoutes(routes);
     this.initializeSwagger();
     this.initializeErrorHandling();
+    this.connectToBasic();
+  }
+
+  public connectToBasic() {
+    try {
+      this.socket = io(`http://localhost:${WS_PORT}`, {
+        autoConnect: true,
+        reconnection: true,
+        reconnectionAttempts: Infinity,
+        reconnectionDelay: 2000,
+      });
+      this.socket.on('connect', () => {
+        console.log('CONNECTED: ' + this.socket.id);
+      });
+      this.socket.on('connect_error', err => {
+        console.error('Socket error:', err.message);
+      });
+    } catch (e) {
+      console.log(e);
+    }
   }
 
   public listen() {
