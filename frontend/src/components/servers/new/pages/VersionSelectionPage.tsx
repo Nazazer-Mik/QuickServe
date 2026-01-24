@@ -2,11 +2,12 @@ import { EntranceAnimation } from "../EntranceAnimation";
 import BackButton from "../BackButton";
 import HeadText from "../HeadText";
 import VersionButton from "../VersionButton";
+import type { Selection } from "./selection.type";
 
 interface Props {
   back(): void;
   versions: string[];
-  selectVersion(key: any, value: any): void;
+  selectVersion(key: keyof Selection, value: string): void;
 }
 
 export default function VersionSelectionPage({

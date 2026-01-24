@@ -9,6 +9,7 @@ import { TanStackDevtools } from "@tanstack/react-devtools";
 import React from "react";
 import useAuthStore from "@/store/authStore";
 import { HistoryTracker } from "@/components/HistoryTracker";
+import { Toaster } from "sonner";
 
 export const Route = createRootRoute({
   component: RootComponent,
@@ -39,6 +40,16 @@ function RootComponent() {
     <>
       <HistoryTracker />
       <Outlet />
+      <Toaster
+        toastOptions={{
+          style: {
+            borderRadius: 0,
+            borderWidth: 2,
+            borderColor: "black",
+            fontSize: "1rem",
+          },
+        }}
+      />
       {/* <TanStackDevtools
         config={{
           position: 'bottom-right',

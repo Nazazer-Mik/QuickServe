@@ -3,11 +3,12 @@ import BackButton from "../BackButton";
 import HeadText from "../HeadText";
 import GameButton from "../GameButton";
 import type { GameWithVersions } from "@/interfaces/games.interface";
+import type { Selection } from "./selection.type";
 
 interface Props {
   back(): void;
   games: GameWithVersions[];
-  selectGame(key: any, value: any): void;
+  selectGame(key: keyof Selection, value: string): void;
 }
 
 export default function GameSelectionPage({ back, games, selectGame }: Props) {
