@@ -11,7 +11,7 @@ export class GamesService {
   }
 
   public async getAllVersions(): Promise<(Game & Version)[]> {
-    const { rows } = await pg.query(`SELECT g.id, g.name, g.max_players, ARRAY_AGG(v.version) FROM games g
+    const { rows } = await pg.query(`SELECT g.id, g.name, g.max_players, JSON_AGG(v.version) AS versions FROM games g
                                     INNER JOIN versions v ON v.game_id_fk = g.id
                                     GROUP BY g.id, g.name, g.max_players;`);
     return rows;
