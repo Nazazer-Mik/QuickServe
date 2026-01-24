@@ -7,16 +7,16 @@ import BackButton from "@/components/servers/new/BackButton";
 import { EntranceAnimation } from "@/components/servers/new/EntranceAnimation";
 import GameButton from "@/components/servers/new/GameButton";
 import HeadText from "@/components/servers/new/HeadText";
+import GameSelectionPage from "@/components/servers/new/pages/GameSelectionPage";
+import VersionSelectionPage from "@/components/servers/new/pages/VersionSelectionPage";
 import VersionButton from "@/components/servers/new/VersionButton";
 import $api from "@/http/axios-client";
-import type { Game } from "@/interfaces/games.interface";
+import type { GameWithVersions } from "@/interfaces/games.interface";
 import { copyText } from "@/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence } from "motion/react";
 import React, { type ReactNode } from "react";
 import { useForm } from "react-hook-form";
-
-type GameWithVersions = Game & { versions: string[] };
 
 async function fetchGames(): Promise<GameWithVersions[]> {
   const { data } = await $api.get("/versions");
@@ -80,42 +80,18 @@ function RouteComponent() {
 
   const pages: Record<number, ReactNode> = {
     1: (
-      <>
-        <EntranceAnimation delay={0}>
-          <BackButton onClick={prevPage} />
-          <HeadText>Which game would you like to host server for?</HeadText>
-        </EntranceAnimation>
-        <EntranceAnimation delay={0.25}>
-          <div className="grid grid-cols-2 gap-8 w-fit">
-            {games.map((g) => (
-              <GameButton
-                name={g.name}
-                icon={`/${g.name.toLowerCase()}.png`}
-                onClick={() => processSelection("game", g.name)}
-              />
-            ))}
-          </div>
-        </EntranceAnimation>
-      </>
+      <GameSelectionPage
+        games={games}
+        back={prevPage}
+        selectGame={processSelection}
+      />
     ),
     2: (
-      <>
-        <EntranceAnimation delay={0}>
-          <BackButton onClick={prevPage} />
-          <HeadText>Which version of server would you like?</HeadText>
-        </EntranceAnimation>
-        <EntranceAnimation delay={0.25}>
-          <div className="flex flex-wrap justify-center gap-6 max-w-[40vw]">
-            {games
-              .filter((g) => g.name === selection.game)[0]
-              ?.versions.map((v) => (
-                <VersionButton onClick={() => processSelection("version", v)}>
-                  {v}
-                </VersionButton>
-              ))}
-          </div>
-        </EntranceAnimation>
-      </>
+      <VersionSelectionPage
+        versions={games.filter((g) => g.name === selection.game)[0]?.versions}
+        back={prevPage}
+        selectVersion={processSelection}
+      />
     ),
     3: (
       <>

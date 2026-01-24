@@ -3,3 +3,5 @@ export interface Game {
   name: string;
   max_players: number;
 }
+
+export type GameWithVersions = Game & { versions: string[] };
