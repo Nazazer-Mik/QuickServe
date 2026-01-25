@@ -31,9 +31,6 @@ $api.interceptors.response.use(
           { withCredentials: true },
         );
 
-        console.log("RESPONSE: ");
-        console.log(response);
-
         localStorage.setItem("accessToken", response.data.accessToken);
 
         return $api.request(originalRequest);

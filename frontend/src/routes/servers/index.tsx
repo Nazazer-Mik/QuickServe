@@ -9,33 +9,46 @@ import { motion } from "motion/react";
 import AnimatedList from "@/components/structural/AnimatedList";
 import React from "react";
 import ExitAnimationWrapper from "@/components/servers/ExitAnimationWrapper";
-import useHistoryStore from "@/store/historyStore";
+import $api from "@/http/axios-client";
+import type {
+  ServersShort,
+  ServerStatus,
+} from "@/interfaces/servers.interface";
+
+async function fetchServers(): Promise<ServersShort[]> {
+  const { data: servers } = await $api.get("/servers");
+  return servers;
+}
 
 export const Route = createFileRoute("/servers/")({
+  loader: fetchServers,
   component: RouteComponent,
 });
+
+function isServerOn(status: ServerStatus) {
+  if (status === "creating" || status === "online") {
+    return true;
+  }
+  return false;
+}
 
 function RouteComponent() {
   const navigate = useNavigate({ from: "/servers" });
   const [pageVisible, setPageVisible] = React.useState(true);
 
-  const servers = [
+  // Actual servers data
+  const serversOnload = Route.useLoaderData();
+  const [servers, setServers] = React.useState(serversOnload);
+
+  const serversWrapped = servers.map((s) => (
     <ServerPreview
-      game="Minecraft"
-      version="v1.23.5"
-      players={{ current: 2, max: 10 }}
-      enabled
-    />,
-    <ServerPreview
-      game="Factorio"
-      version="v2.0.72"
-      enabled={true}
-      players={{ current: 0, max: 15 }}
-    />,
-    <ServerPreview game="Terraria" version="v1.3.21" enabled={false} />,
-    <ServerPreview game="Factorio" version="v2.0.71" enabled={false} />,
-    <ServerPreview game="Minecraft" version="v1.17.0" enabled={false} />,
-  ];
+      key={s.id}
+      game={s.name}
+      version={"v" + s.version}
+      players={{ current: s.players, max: s.max_players }}
+      enabled={isServerOn(s.status)}
+    />
+  ));
 
   const hostNewServer = () => {
     setPageVisible(false);
@@ -81,7 +94,7 @@ function RouteComponent() {
 
           <ExitAnimationWrapper show={pageVisible} exitDelay={0.1}>
             <div className="mt-12 space-y-4">
-              <AnimatedList list={servers} />
+              <AnimatedList list={serversWrapped} />
             </div>
           </ExitAnimationWrapper>
         </div>
