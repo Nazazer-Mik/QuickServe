@@ -3,6 +3,7 @@ import { Service } from 'typedi';
 import pg from '@database';
 import { HttpException } from '@/exceptions/httpException';
 import { WebSocket } from 'ws';
+import { BasicService } from './basic.service';
 
 @Service()
 export class SessionsService {
@@ -19,13 +20,15 @@ export class SessionsService {
     }
 
     // Creating session record in DB
-    await pg.query(`INSERT INTO sessions(admin_id_fk, game_id_fk, version_id_fk, password) VALUES($1, $2, $3, $4);`, [
+    const { rows } = await pg.query(`INSERT INTO sessions(admin_id_fk, game_id_fk, version_id_fk, password) VALUES($1, $2, $3, $4) RETURNING id;`, [
       userId,
       gameId,
       versionId,
       pref.password,
     ]);
 
-    socket.send(JSON.stringify(pref));
+    const sessionID: string = rows[0].id;
+    const reqToBasic = BasicService.create(pref, sessionID);
+    socket.send(reqToBasic);
   }
 }
