@@ -6,6 +6,7 @@ import { WebSocket } from 'ws';
 import { BasicService } from './basic.service';
 
 interface ServersShort extends Game {
+  title: string;
   version: string;
   players: number;
   status: string;
@@ -19,7 +20,7 @@ function isServerStatusPositive(status: SessionStatus): status is SessionStatusP
 export class ServersService {
   public async getServers(userId: number): Promise<ServersShort[]> {
     const query = `
-    SELECT s.id, g.name, v.version, s.players, g.max_players, s.status FROM sessions s
+    SELECT s.id, s.title, g.name, v.version, s.players, g.max_players, s.status FROM sessions s
     INNER JOIN games g ON g.id = game_id_fk
     INNER JOIN versions v ON v.id = version_id_fk
     WHERE admin_id_fk = $1 ORDER BY s.created_time;

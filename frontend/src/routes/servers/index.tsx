@@ -24,6 +24,8 @@ async function fetchServers(): Promise<ServersShort[]> {
 export const Route = createFileRoute("/servers/")({
   loader: fetchServers,
   component: RouteComponent,
+  gcTime: 0,
+  shouldReload: false,
 });
 
 function isServerOn(status: ServerStatus) {
@@ -54,6 +56,7 @@ function RouteComponent() {
 
   const serversWrapped = servers.map((s) => (
     <ServerPreview
+      title={s.title}
       game={s.name}
       version={"v" + s.version}
       players={{ current: s.players, max: s.max_players }}

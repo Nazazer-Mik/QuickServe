@@ -9,6 +9,7 @@ export type ServerStatus =
   | "crashed";
 
 export interface ServersShort extends Game {
+  title: string;
   version: string;
   players: number;
   status: ServerStatus;

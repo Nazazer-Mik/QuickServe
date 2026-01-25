@@ -34,6 +34,7 @@ function RouteComponent() {
   const [selection, setSelection] = React.useState<Selection>({
     game: "",
     version: "",
+    title: "",
     password: "",
   });
 
@@ -84,7 +85,7 @@ function RouteComponent() {
         selectVersion={processSelection}
       />
     ),
-    3: <PasswordSelectionPage setPassword={processSelection} back={prevPage} />,
+    3: <PasswordSelectionPage setOption={processSelection} back={prevPage} />,
     4: <LaunchingPage progress={60} />,
     5: <LinkPage link={LINK} exit={exitPage} />,
   };

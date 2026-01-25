@@ -22,6 +22,7 @@ export default function GameSelectionPage({ back, games, selectGame }: Props) {
         <div className="grid grid-cols-2 gap-8 w-fit">
           {games.map((g) => (
             <GameButton
+              key={g.name}
               name={g.name}
               icon={`/${g.name.toLowerCase()}.png`}
               onClick={() => selectGame("game", g.name)}

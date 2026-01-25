@@ -1,6 +1,7 @@
 interface SessionData {
   game: string;
   version: string;
+  title: string;
   password: string;
 }
 

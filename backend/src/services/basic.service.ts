@@ -3,7 +3,7 @@ import { Service } from 'typedi';
 
 @Service()
 export class BasicService {
-  public static create(preferences: SessionData, sessionID: number | string): string {
+  public static create(preferences: Omit<SessionData, 'title'>, sessionID: number | string): string {
     const obj = {
       type: 'CREATE',
       sessionID: Number(sessionID),

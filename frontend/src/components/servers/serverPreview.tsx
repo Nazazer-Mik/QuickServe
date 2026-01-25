@@ -2,6 +2,7 @@ import { Switch } from "../retroui/Switch";
 import { Text } from "../retroui/Text";
 
 interface IServerPreviewPropsEnabled {
+  title: string;
   game: string;
   version: string;
   enabled: true;
@@ -10,6 +11,7 @@ interface IServerPreviewPropsEnabled {
 }
 
 interface IServerPreviewPropsDisabled {
+  title: string;
   game: string;
   version: string;
   enabled: false;
@@ -21,14 +23,25 @@ type IServerPreviewProps =
   | IServerPreviewPropsDisabled;
 
 export default function ServerPreview(props: IServerPreviewProps) {
-  const { game, version, enabled, onClick } = props;
+  const { title, game, version, enabled, onClick } = props;
 
   return (
     <div
       className={`w-full border-3 border-main-black transition-colors ease-out duration-200 ${enabled ? "bg-main-yellow/30" : "bg-main-red/30"} px-4 py-2 flex justify-between items-center`}
     >
-      <Text as={"p"} className="font-bold">
-        {game} {version}
+      <Text
+        as={"p"}
+        className="font-bold flex justify-between items-center gap-3"
+      >
+        <span
+          className="w-40 block whitespace-nowrap overflow-hidden text-ellipsis"
+          title={title}
+        >
+          {title}
+        </span>
+        <span className="font-normal block">
+          {game} {version}
+        </span>
       </Text>
       <div className="flex justify-between items-center gap-3">
         <p>

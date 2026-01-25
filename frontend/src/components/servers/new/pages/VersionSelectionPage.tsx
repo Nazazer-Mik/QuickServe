@@ -24,7 +24,7 @@ export default function VersionSelectionPage({
       <EntranceAnimation delay={0.25}>
         <div className="flex flex-wrap justify-center gap-6 max-w-[40vw]">
           {versions.map((v) => (
-            <VersionButton onClick={() => selectVersion("version", v)}>
+            <VersionButton key={v} onClick={() => selectVersion("version", v)}>
               {v}
             </VersionButton>
           ))}

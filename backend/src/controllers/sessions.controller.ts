@@ -14,7 +14,7 @@ export class SessionsController {
       const socket = app.getSocket();
       const sessionsDetails = req.body as SessionData;
 
-      if (!sessionsDetails.game || !sessionsDetails.version || !sessionsDetails.password) {
+      if (!sessionsDetails.game || !sessionsDetails.version || !sessionsDetails.title || !sessionsDetails.password) {
         throw new HttpException(400, 'Missing preferences for game creation.');
       }
 

@@ -37,6 +37,7 @@ CREATE TABLE "servers"(
 
 CREATE TABLE "sessions"(
     "id" SERIAL PRIMARY KEY,
+    "title" VARCHAR(255) NOT NULL,
     "admin_id_fk" INT REFERENCES users("id") NOT NULL,
     "game_id_fk" INT REFERENCES games("id") NOT NULL,
     "version_id_fk" INT REFERENCES versions("id") NOT NULL,

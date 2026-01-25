@@ -20,15 +20,13 @@ export class SessionsService {
     }
 
     // Creating session record in DB
-    const { rows } = await pg.query(`INSERT INTO sessions(admin_id_fk, game_id_fk, version_id_fk, password) VALUES($1, $2, $3, $4) RETURNING id;`, [
-      userId,
-      gameId,
-      versionId,
-      pref.password,
-    ]);
+    const { rows } = await pg.query(
+      `INSERT INTO sessions(admin_id_fk, game_id_fk, version_id_fk, title, password) VALUES($1, $2, $3, $4, $5) RETURNING id;`,
+      [userId, gameId, versionId, pref.title, pref.password],
+    );
 
     const sessionID: string = rows[0].id;
-    const reqToBasic = BasicService.create(pref, sessionID);
+    const reqToBasic = BasicService.create({ game: pref.game, version: pref.version, password: pref.password }, sessionID);
     socket.send(reqToBasic);
   }
 }
