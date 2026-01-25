@@ -12,6 +12,8 @@ export class SessionsRoute implements Routes {
   }
 
   private initializeRoutes() {
+    this.router.get('/sessions', AuthMiddleware, this.sessions.getSessions);
     this.router.post('/sessions', AuthMiddleware, this.sessions.createSession);
+    this.router.put('/sessions/switch', AuthMiddleware, this.sessions.switchSessionState);
   }
 }

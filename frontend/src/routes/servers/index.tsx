@@ -17,7 +17,7 @@ import type {
 import { toast } from "sonner";
 
 async function fetchServers(): Promise<ServersShort[]> {
-  const { data: servers } = await $api.get("/servers");
+  const { data: servers } = await $api.get("/sessions");
   return servers;
 }
 
@@ -45,7 +45,7 @@ function RouteComponent() {
 
   const switchServerState = async (id: number) => {
     try {
-      await $api.put("/servers/switch", { id });
+      await $api.put("/sessions/switch", { id });
       const serversUpdated = await fetchServers();
       setServers(serversUpdated);
     } catch (e) {

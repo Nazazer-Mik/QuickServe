@@ -9,6 +9,16 @@ import Container from 'typedi';
 export class SessionsController {
   public sessions = Container.get(SessionsService);
 
+  public getSessions = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const servers = await this.sessions.getSessions(req.user.id);
+
+      res.status(200).json(servers);
+    } catch (e) {
+      next(e);
+    }
+  };
+
   public createSession = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const socket = app.getSocket();
@@ -21,6 +31,22 @@ export class SessionsController {
       await this.sessions.createSession(sessionsDetails, req.user.id, socket);
 
       res.send('Created');
+    } catch (e) {
+      next(e);
+    }
+  };
+
+  public switchSessionState = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const socket = app.getSocket();
+      const sessionId = req.body.id as number | null;
+
+      if (!sessionId) {
+        throw new HttpException(400, 'Server ID is missing!');
+      }
+      await this.sessions.switchSessionState(sessionId, socket);
+
+      res.send('ok');
     } catch (e) {
       next(e);
     }

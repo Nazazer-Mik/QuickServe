@@ -1,12 +1,35 @@
-import SessionData from '@/interfaces/sessions.interface';
+import SessionData, { SessionStatus, SessionStatusPositive } from '@/interfaces/sessions.interface';
 import { Service } from 'typedi';
 import pg from '@database';
 import { HttpException } from '@/exceptions/httpException';
 import { WebSocket } from 'ws';
 import { BasicService } from './basic.service';
+import Game from '@/interfaces/games.interface';
+
+interface SessionsShort extends Game {
+  title: string;
+  version: string;
+  players: number;
+  status: string;
+}
+
+function isSessionStatusPositive(status: SessionStatus): status is SessionStatusPositive {
+  return status === 'creating' || status === 'starting' || status === 'online';
+}
 
 @Service()
 export class SessionsService {
+  public async getSessions(userId: number): Promise<SessionsShort[]> {
+    const query = `
+    SELECT s.id, s.title, g.name, v.version, s.players, g.max_players, s.status FROM sessions s
+    INNER JOIN games g ON g.id = game_id_fk
+    INNER JOIN versions v ON v.id = version_id_fk
+    WHERE admin_id_fk = $1 ORDER BY s.created_time;
+    `;
+    const { rows } = await pg.query(query, [userId]);
+    return rows;
+  }
+
   public async createSession(pref: SessionData, userId: number, socket: WebSocket): Promise<void> {
     // Getting IDs before inserting
     const gameId = (await pg.query('SELECT id FROM games WHERE name = $1;', [pref.game])).rows[0].id;
@@ -28,5 +51,23 @@ export class SessionsService {
     const sessionID: string = rows[0].id;
     const reqToBasic = BasicService.create({ game: pref.game, version: pref.version, password: pref.password }, sessionID);
     socket.send(reqToBasic);
+  }
+
+  public async switchSessionState(sessionId: number, socket: WebSocket): Promise<void> {
+    const { rows } = await pg.query('SELECT status FROM sessions WHERE id = $1;', [sessionId]);
+    const status = rows[0].status;
+    let nextStatus: SessionStatus | null;
+    let socketMsg: string;
+
+    if (isSessionStatusPositive(status)) {
+      nextStatus = 'stopping';
+      socketMsg = BasicService.stop(sessionId);
+    } else {
+      nextStatus = 'starting';
+      socketMsg = BasicService.start(sessionId);
+    }
+
+    socket.send(socketMsg);
+    await pg.query('UPDATE sessions SET status = $1 WHERE id = $2;', [nextStatus, sessionId]);
   }
 }
