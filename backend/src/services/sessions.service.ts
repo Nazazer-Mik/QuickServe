@@ -53,7 +53,7 @@ export class SessionsService {
     socket.send(reqToBasic);
   }
 
-  public async switchSessionState(sessionId: number, socket: WebSocket): Promise<void> {
+  public async switchSessionState(sessionId: string, socket: WebSocket): Promise<void> {
     const { rows } = await pg.query('SELECT status FROM sessions WHERE id = $1;', [sessionId]);
     const status = rows[0].status;
     let nextStatus: SessionStatus | null;

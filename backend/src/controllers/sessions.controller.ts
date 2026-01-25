@@ -39,10 +39,10 @@ export class SessionsController {
   public switchSessionState = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const socket = app.getSocket();
-      const sessionId = req.body.id as number | null;
+      const sessionId = req.body.id as string | null;
 
       if (!sessionId) {
-        throw new HttpException(400, 'Server ID is missing!');
+        throw new HttpException(400, 'Session ID is missing!');
       }
       await this.sessions.switchSessionState(sessionId, socket);
 

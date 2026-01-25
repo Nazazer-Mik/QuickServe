@@ -43,7 +43,7 @@ function RouteComponent() {
   const serversOnload = Route.useLoaderData();
   const [servers, setServers] = React.useState(serversOnload);
 
-  const switchServerState = async (id: number) => {
+  const switchServerState = async (id: string) => {
     try {
       await $api.put("/sessions/switch", { id });
       const serversUpdated = await fetchServers();
@@ -59,6 +59,7 @@ function RouteComponent() {
       title={s.title}
       game={s.name}
       version={"v" + s.version}
+      href={"/home"}
       players={{ current: s.players, max: s.max_players }}
       enabled={isServerOn(s.status)}
       onClick={() => switchServerState(s.id)}

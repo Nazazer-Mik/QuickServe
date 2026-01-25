@@ -1,5 +1,7 @@
 -- If Exists Table Drop
 DROP TABLE IF EXISTS users cascade;
+
+CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
 -- ================
 --   TABLE [users]
 -- ================
@@ -36,7 +38,7 @@ CREATE TABLE "servers"(
 );
 
 CREATE TABLE "sessions"(
-    "id" SERIAL PRIMARY KEY,
+    "id" UUID PRIMARY KEY DEFAULT gen_random_uuid(),
     "title" VARCHAR(255) NOT NULL,
     "admin_id_fk" INT REFERENCES users("id") NOT NULL,
     "game_id_fk" INT REFERENCES games("id") NOT NULL,

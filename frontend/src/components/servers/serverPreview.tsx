@@ -1,21 +1,22 @@
+import { Link } from "@tanstack/react-router";
 import { Switch } from "../retroui/Switch";
 import { Text } from "../retroui/Text";
 
-interface IServerPreviewPropsEnabled {
+interface DefaultProps {
   title: string;
   game: string;
   version: string;
-  enabled: true;
+  href: string;
   onClick(): void;
+}
+
+interface IServerPreviewPropsEnabled extends DefaultProps {
+  enabled: true;
   players: { current: number; max: number };
 }
 
-interface IServerPreviewPropsDisabled {
-  title: string;
-  game: string;
-  version: string;
+interface IServerPreviewPropsDisabled extends DefaultProps {
   enabled: false;
-  onClick(): void;
 }
 
 type IServerPreviewProps =
@@ -23,11 +24,13 @@ type IServerPreviewProps =
   | IServerPreviewPropsDisabled;
 
 export default function ServerPreview(props: IServerPreviewProps) {
-  const { title, game, version, enabled, onClick } = props;
+  const { title, game, version, enabled, href, onClick } = props;
 
   return (
-    <div
-      className={`w-full border-3 border-main-black transition-colors ease-out duration-200 ${enabled ? "bg-main-yellow/30" : "bg-main-red/30"} px-4 py-2 flex justify-between items-center`}
+    <Link
+      to={href}
+      className={`w-full block border-3 border-main-black ease-out duration-200 
+        ${enabled ? "bg-main-yellow/30 hover:bg-main-yellow/100" : "bg-main-red/30 hover:bg-main-red/80"} px-4 py-2 flex justify-between items-center cursor-pointer`}
     >
       <Text
         as={"p"}
@@ -53,9 +56,12 @@ export default function ServerPreview(props: IServerPreviewProps) {
           id="notification"
           className="bg-main-white"
           checked={enabled}
-          onClick={onClick}
+          onClick={(e) => {
+            e.preventDefault();
+            onClick();
+          }}
         />
       </div>
-    </div>
+    </Link>
   );
 }

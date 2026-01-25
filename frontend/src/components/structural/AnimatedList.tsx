@@ -2,7 +2,7 @@ import { motion } from "motion/react";
 
 interface AnimatedListProps {
   list: any[];
-  ids: number[];
+  ids: string[];
 }
 
 export default function AnimatedList({ list, ids }: AnimatedListProps) {

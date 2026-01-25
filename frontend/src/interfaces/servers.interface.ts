@@ -8,7 +8,8 @@ export type ServerStatus =
   | "stopping"
   | "crashed";
 
-export interface ServersShort extends Game {
+export interface ServersShort extends Omit<Game, "id"> {
+  id: string;
   title: string;
   version: string;
   players: number;
