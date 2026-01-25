@@ -13,5 +13,6 @@ export class ServersRoute implements Routes {
 
   private initializeRoutes() {
     this.router.get('/servers', AuthMiddleware, this.servers.getServers);
+    this.router.put('/servers/switch', AuthMiddleware, this.servers.switchServerState);
   }
 }

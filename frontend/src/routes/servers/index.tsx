@@ -14,6 +14,7 @@ import type {
   ServersShort,
   ServerStatus,
 } from "@/interfaces/servers.interface";
+import { toast } from "sonner";
 
 async function fetchServers(): Promise<ServersShort[]> {
   const { data: servers } = await $api.get("/servers");
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/servers/")({
 });
 
 function isServerOn(status: ServerStatus) {
-  if (status === "creating" || status === "online") {
+  if (status === "creating" || status === "starting" || status === "online") {
     return true;
   }
   return false;
@@ -40,13 +41,24 @@ function RouteComponent() {
   const serversOnload = Route.useLoaderData();
   const [servers, setServers] = React.useState(serversOnload);
 
+  const switchServerState = async (id: number) => {
+    try {
+      await $api.put("/servers/switch", { id });
+      const serversUpdated = await fetchServers();
+      setServers(serversUpdated);
+    } catch (e) {
+      toast.error("Something went wrong!");
+      console.log(e);
+    }
+  };
+
   const serversWrapped = servers.map((s) => (
     <ServerPreview
-      key={s.id}
       game={s.name}
       version={"v" + s.version}
       players={{ current: s.players, max: s.max_players }}
       enabled={isServerOn(s.status)}
+      onClick={() => switchServerState(s.id)}
     />
   ));
 
@@ -60,7 +72,7 @@ function RouteComponent() {
 
   return (
     <div
-      className={`w-screen min-h-screen overflow-hidden bg-linear-to-br bg-size-[300%] ${pageVisible ? "from-main-white to-main-white" : "from-cyan-500 to-green-500"} transition-colors duration-600 ease-out delay-500`}
+      className={`w-full min-h-screen overflow-x-hidden bg-linear-to-br bg-size-[300%] ${pageVisible ? "from-main-white to-main-white" : "from-cyan-500 to-green-500"} transition-colors duration-600 ease-out delay-500`}
     >
       <ExitAnimationWrapper show={pageVisible} exitDelay={0.3}>
         <Header />
@@ -93,8 +105,11 @@ function RouteComponent() {
           </ExitAnimationWrapper>
 
           <ExitAnimationWrapper show={pageVisible} exitDelay={0.1}>
-            <div className="mt-12 space-y-4">
-              <AnimatedList list={serversWrapped} />
+            <div className="mt-12 mb-25 space-y-4">
+              <AnimatedList
+                list={serversWrapped}
+                ids={servers.map((s) => s.id)}
+              />
             </div>
           </ExitAnimationWrapper>
         </div>
