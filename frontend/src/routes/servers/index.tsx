@@ -59,7 +59,7 @@ function RouteComponent() {
       title={s.title}
       game={s.name}
       version={"v" + s.version}
-      href={"/home"}
+      href={`/servers/${s.id}`}
       players={{ current: s.players, max: s.max_players }}
       enabled={isServerOn(s.status)}
       onClick={() => switchServerState(s.id)}

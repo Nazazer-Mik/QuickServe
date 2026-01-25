@@ -16,6 +16,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as ServersIndexRouteImport } from './routes/servers/index'
 import { Route as ServersNewRouteImport } from './routes/servers/new'
+import { Route as ServersSessionIdRouteImport } from './routes/servers/$sessionId'
 import { Route as AuthRegistrationRouteImport } from './routes/auth/registration'
 import { Route as AuthLoginRouteImport } from './routes/auth/login'
 
@@ -54,6 +55,11 @@ const ServersNewRoute = ServersNewRouteImport.update({
   path: '/servers/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const ServersSessionIdRoute = ServersSessionIdRouteImport.update({
+  id: '/servers/$sessionId',
+  path: '/servers/$sessionId',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const AuthRegistrationRoute = AuthRegistrationRouteImport.update({
   id: '/auth/registration',
   path: '/auth/registration',
@@ -73,6 +79,7 @@ export interface FileRoutesByFullPath {
   '/profile': typeof ProfileRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/registration': typeof AuthRegistrationRoute
+  '/servers/$sessionId': typeof ServersSessionIdRoute
   '/servers/new': typeof ServersNewRoute
   '/servers': typeof ServersIndexRoute
 }
@@ -84,6 +91,7 @@ export interface FileRoutesByTo {
   '/profile': typeof ProfileRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/registration': typeof AuthRegistrationRoute
+  '/servers/$sessionId': typeof ServersSessionIdRoute
   '/servers/new': typeof ServersNewRoute
   '/servers': typeof ServersIndexRoute
 }
@@ -96,6 +104,7 @@ export interface FileRoutesById {
   '/profile': typeof ProfileRoute
   '/auth/login': typeof AuthLoginRoute
   '/auth/registration': typeof AuthRegistrationRoute
+  '/servers/$sessionId': typeof ServersSessionIdRoute
   '/servers/new': typeof ServersNewRoute
   '/servers/': typeof ServersIndexRoute
 }
@@ -109,6 +118,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/auth/login'
     | '/auth/registration'
+    | '/servers/$sessionId'
     | '/servers/new'
     | '/servers'
   fileRoutesByTo: FileRoutesByTo
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/auth/login'
     | '/auth/registration'
+    | '/servers/$sessionId'
     | '/servers/new'
     | '/servers'
   id:
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | '/profile'
     | '/auth/login'
     | '/auth/registration'
+    | '/servers/$sessionId'
     | '/servers/new'
     | '/servers/'
   fileRoutesById: FileRoutesById
@@ -143,6 +155,7 @@ export interface RootRouteChildren {
   ProfileRoute: typeof ProfileRoute
   AuthLoginRoute: typeof AuthLoginRoute
   AuthRegistrationRoute: typeof AuthRegistrationRoute
+  ServersSessionIdRoute: typeof ServersSessionIdRoute
   ServersNewRoute: typeof ServersNewRoute
   ServersIndexRoute: typeof ServersIndexRoute
 }
@@ -198,6 +211,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServersNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/servers/$sessionId': {
+      id: '/servers/$sessionId'
+      path: '/servers/$sessionId'
+      fullPath: '/servers/$sessionId'
+      preLoaderRoute: typeof ServersSessionIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/auth/registration': {
       id: '/auth/registration'
       path: '/auth/registration'
@@ -223,6 +243,7 @@ const rootRouteChildren: RootRouteChildren = {
   ProfileRoute: ProfileRoute,
   AuthLoginRoute: AuthLoginRoute,
   AuthRegistrationRoute: AuthRegistrationRoute,
+  ServersSessionIdRoute: ServersSessionIdRoute,
   ServersNewRoute: ServersNewRoute,
   ServersIndexRoute: ServersIndexRoute,
 }
