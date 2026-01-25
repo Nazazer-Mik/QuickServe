@@ -16,7 +16,7 @@ interface AuthState {
 interface AuthActions {
   registration: (
     inputs: RegistrationInputs,
-    proceed: () => void
+    proceed: () => void,
   ) => Promise<string | void>;
   login: (inputs: LoginInputs, proceed: () => void) => Promise<string | void>;
   logout: () => Promise<void>;
@@ -71,7 +71,7 @@ const useAuthStoreBase = create<AuthState & AuthActions>()(
         console.log(e);
       }
     },
-  }))
+  })),
 );
 
 const useAuthStore = createSelectors(useAuthStoreBase);

@@ -57,7 +57,7 @@ export class AuthController {
 
   public refresh = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const { refreshToken } = req.cookies;
+      const refreshToken = req.cookies['Authorization'];
 
       if (!refreshToken) {
         throw new HttpException(401, 'Refresh token is missing');

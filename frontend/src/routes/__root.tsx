@@ -34,7 +34,7 @@ function RootComponent() {
         await navigate({ to: "/auth/login" });
       }
     })();
-  }, []);
+  }, [location]);
 
   return (
     <>

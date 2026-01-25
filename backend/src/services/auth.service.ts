@@ -91,7 +91,7 @@ export class AuthService {
   public async refresh(refreshToken: string): Promise<{ cookie: string; loginData: User & { accessToken: string } }> {
     const payload = await TokenService.validateRefreshToken(refreshToken);
 
-    const { rows, rowCount } = await pg.query("SELECT 'email', 'username' FROM users WHERE email = $1;", [payload.email]);
+    const { rows, rowCount } = await pg.query('SELECT email, username FROM users WHERE email = $1;', [payload.email]);
 
     if (!payload || !rowCount) {
       throw new HttpException(401, 'Incorrect refresh token!');
