@@ -1,0 +1,44 @@
+import { Text } from "@/components/retroui/Text";
+import type { ServerStatus } from "@/interfaces/servers.interface";
+
+interface Props {
+  title: string;
+  game: string;
+  version: string;
+  status: ServerStatus;
+}
+
+export default function GameTitle(props: Props) {
+  const { title, game, version, status } = props;
+
+  const statusColor = {
+    creating: "bg-main-yellow",
+    starting: "bg-main-yellow",
+    stopping: "bg-main-yellow",
+    online: "bg-main-blue",
+    stopped: "bg-main-red",
+    crashed: "bg-main-red",
+  };
+
+  return (
+    <div className="w-full bg-main-white p-5 shadow-[5px_5px_1px_rgba(0_0_0_/_1)] flex flex-row justify-between mb-10">
+      <div className="flex flex-row gap-5">
+        <img
+          src={`/src/assets/${game.toLowerCase()}.png`}
+          className="max-w-15 shadow-[4px_4px_1px_rgba(0_0_0_/_1)]"
+        />
+        <div className="flex flex-col justify-center">
+          <Text as={"h3"}>{title}</Text>
+          <p className="font-bold text-lg text-[#636363]">
+            {game} v{version}
+          </p>
+        </div>
+      </div>
+      <div
+        className={`${statusColor[status]} shadow-[5px_5px_1px_rgba(0_0_0_/_1)] p-5 flex justify-center items-center`}
+      >
+        <p className="font-bold text-lg">{status}</p>
+      </div>
+    </div>
+  );
+}
