@@ -4,6 +4,7 @@ import React from "react";
 interface Props {
   players: number;
   maxPlayers: number;
+  active: boolean;
 }
 
 function Mark({ pos, color }: { pos: string; color: string }) {
@@ -35,11 +36,11 @@ function MarkLabel({
 }
 
 export default function PlayerCounter(props: Props) {
-  const { players, maxPlayers } = props;
+  const { players, maxPlayers, active } = props;
   const posFromBottom = (100 * players) / maxPlayers + "%";
 
   return (
-    <div className="h-full">
+    <div className={`h-full select-none ${active ? "" : "grayscale"}`}>
       <div className="h-full w-13 bg-main-black border-main-white border-4 relative shadow-[5px_5px_1px_rgba(0_0_0_/_1)]">
         <div
           className={`absolute bg-main-yellow inset-x-0 bottom-0`}

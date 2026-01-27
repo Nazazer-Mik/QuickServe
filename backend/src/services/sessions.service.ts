@@ -13,6 +13,11 @@ interface SessionsShort extends Game {
   status: string;
 }
 
+interface Times {
+  uptime: string;
+  created_time: string;
+}
+
 function isSessionStatusPositive(status: SessionStatus): status is SessionStatusPositive {
   return status === 'creating' || status === 'starting' || status === 'online';
 }
@@ -28,6 +33,22 @@ export class SessionsService {
     `;
     const { rows } = await pg.query(query, [userId]);
     return rows;
+  }
+
+  public async getSessionStatic(userId: number, sessionID: string): Promise<Pick<SessionData, 'password'> & Times> {
+    const query = `
+    SELECT s.title, g.name AS game, v.version, s.admin_id_fk, s.uptime, s.created_time FROM sessions s
+    INNER JOIN games g ON g.id = game_id_fk
+    INNER JOIN versions v ON v.id = version_id_fk
+    WHERE s.id = $1;
+    `;
+    const { rows } = await pg.query(query, [sessionID]);
+
+    if (rows[0].admin_id_fk !== userId) {
+      throw new HttpException(403, 'Insufficient permissions to access data.');
+    }
+
+    return { ...rows[0], admin_id_fk: undefined };
   }
 
   public async createSession(pref: SessionData, userId: number, socket: WebSocket): Promise<void> {

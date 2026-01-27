@@ -15,3 +15,14 @@ export interface ServersShort extends Omit<Game, "id"> {
   players: number;
   status: ServerStatus;
 }
+
+export interface SessionData {
+  game: string;
+  version: string;
+  title: string;
+}
+
+export interface SessionDataWithTimes extends SessionData {
+  uptime: number;
+  created_time: string;
+}
