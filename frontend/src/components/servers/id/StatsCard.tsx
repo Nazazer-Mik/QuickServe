@@ -1,21 +1,20 @@
 import { Text } from "@/components/retroui/Text";
+import type { ReactNode } from "react";
 
 interface Props {
-  info: string;
+  children: ReactNode;
   description: string;
   color: string;
 }
 
 export default function StatsCard(props: Props) {
-  const { info, description, color } = props;
+  const { children, description, color } = props;
 
   return (
-    <div className="bg-main-white shadow-[5px_5px_1px_rgba(0_0_0_/_1)] relative">
-      <Text as={"h3"} className="p-6 pb-12 text-center">
-        {info}
-      </Text>
+    <div className="bg-main-white shadow-[5px_5px_1px_rgba(0_0_0_/_1)] flex flex-col justify-between items-center w-full">
+      {children}
       <p
-        className={`absolute bottom-0 left-0 right-0 font-bold p-1 ${color} font-[Tomorrow] text-center`}
+        className={`w-full font-bold p-1 ${color} font-[Tomorrow] text-center`}
       >
         {description}
       </p>
