@@ -21,11 +21,11 @@ export default function GameTitle(props: Props) {
   };
 
   return (
-    <div className="w-full bg-main-white p-5 shadow-[5px_5px_1px_rgba(0_0_0_/_1)] flex flex-row justify-between mb-10">
+    <div className="w-full bg-main-white p-5 shadow-[5px_5px_1px_rgba(0_0_0_/_1)] flex flex-row justify-between items-center mb-10">
       <div className="flex flex-row gap-5">
         <img
           src={`/src/assets/${game.toLowerCase()}.png`}
-          className="max-w-15 shadow-[4px_4px_1px_rgba(0_0_0_/_1)]"
+          className="max-w-15 max-h-15 shadow-[4px_4px_1px_rgba(0_0_0_/_1)] aspect-square"
         />
         <div className="flex flex-col justify-center">
           <Text as={"h3"}>{title}</Text>

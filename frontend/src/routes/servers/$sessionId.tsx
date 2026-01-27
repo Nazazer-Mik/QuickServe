@@ -3,6 +3,7 @@ import { Text } from "@/components/retroui/Text";
 import { Textarea } from "@/components/retroui/Textarea";
 import ActionPanel from "@/components/servers/id/ActionPanel";
 import GameTitle from "@/components/servers/id/GameTitle";
+import PlayerCounter from "@/components/servers/id/PlayerCounter";
 import StatsCard from "@/components/servers/id/StatsCard";
 import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
@@ -56,7 +57,7 @@ function RouteComponent() {
               </div>
             </div>
           </div>
-          <div className="bg-main-blue">Player meter</div>
+          <PlayerCounter players={0} maxPlayers={10} />
         </div>
       </div>
     </motion.div>
