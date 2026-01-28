@@ -1,15 +1,17 @@
 import { Text } from "@/components/retroui/Text";
 import type { ServerStatus } from "@/interfaces/servers.interface";
+import BackButton from "../new/BackButton";
 
 interface Props {
   title: string;
   game: string;
   version: string;
   status: ServerStatus;
+  back(): void;
 }
 
 export default function GameTitle(props: Props) {
-  const { title, game, version, status } = props;
+  const { title, game, version, status, back } = props;
 
   const statusColor = {
     creating: "bg-main-yellow",
@@ -21,7 +23,10 @@ export default function GameTitle(props: Props) {
   };
 
   return (
-    <div className="w-full bg-main-white p-5 shadow-[5px_5px_1px_rgba(0_0_0_/_1)] flex flex-row justify-between items-center mb-10">
+    <div className="relative w-full bg-main-white p-5 shadow-[5px_5px_1px_rgba(0_0_0_/_1)] flex flex-row justify-between items-center mb-10">
+      <div className="absolute -left-5">
+        <BackButton onClick={back} />
+      </div>
       <div className="flex flex-row gap-5">
         <img
           src={`/src/assets/${game.toLowerCase()}.png`}
