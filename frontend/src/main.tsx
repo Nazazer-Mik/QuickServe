@@ -32,8 +32,8 @@ if (rootElement && !rootElement.innerHTML) {
 
   root.render(
     <StrictMode>
-      <RouterProvider router={router} />
-    </StrictMode>
+      <RouterProvider router={router} />,
+    </StrictMode>,
   );
 }
 

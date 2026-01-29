@@ -79,7 +79,11 @@ export class App {
     this.app.use(cors({ origin: ORIGIN, credentials: CREDENTIALS }));
     this.app.use(hpp());
     this.app.use(helmet());
-    this.app.use(compression());
+    this.app.use(
+      compression({
+        filter: (req, res) => req.headers.accept !== 'text/event-stream',
+      }),
+    );
     this.app.use(express.json());
     this.app.use(express.urlencoded({ extended: true }));
     this.app.use(cookieParser());

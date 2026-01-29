@@ -49,6 +49,42 @@ function RouteComponent() {
     setShowBlocks(false);
   };
 
+  // SSE Part
+  const esHandle = React.useRef<null | EventSource>(null);
+
+  const connectSSE = () => {
+    if (!esHandle.current) {
+      esHandle.current = new EventSource(
+        import.meta.env.VITE_ENDPOINT_ADDRESS +
+          "/sessions/streaming/" +
+          sessionId,
+      );
+    }
+
+    esHandle.current.onmessage = (ev) => {
+      console.log("MESSAGE! ");
+      console.log(ev.data);
+    };
+
+    esHandle.current.onerror = (ev) => {
+      console.log("SSE ERROR!");
+      console.log(ev);
+    };
+  };
+
+  const disconnectSSE = () => {
+    if (esHandle.current) {
+      esHandle.current.close();
+      esHandle.current = null;
+    }
+  };
+
+  React.useEffect(() => {
+    connectSSE();
+
+    return disconnectSSE;
+  }, []);
+
   return (
     <motion.div
       className="w-full min-h-screen overflow-x-hidden"
