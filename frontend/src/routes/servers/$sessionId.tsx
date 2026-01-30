@@ -8,16 +8,24 @@ import StatsCard from "@/components/servers/id/StatsCard";
 import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
 import $api from "@/http/axios-client";
-import type { SessionDataWithTimes } from "@/interfaces/servers.interface";
+import type {
+  SessionDataWithTimes,
+  SessionStatus,
+} from "@/interfaces/servers.interface";
 import { ServerTime } from "@/services/server-time.service";
 import useHistoryStore from "@/store/historyStore";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import React from "react";
 
+interface UpdatableStats {
+  players: number;
+  status: SessionStatus;
+}
+
 async function getGeneralInfo(
   sessionId: string,
-): Promise<SessionDataWithTimes> {
+): Promise<SessionDataWithTimes & UpdatableStats> {
   const { data } = await $api.get(`/sessions/static/${sessionId}`);
   return data;
 }
@@ -35,7 +43,7 @@ function RouteComponent() {
   const { sessionId } = Route.useParams();
   const generalInfo = Route.useLoaderData();
 
-  // Animations
+  // -------- Animations --------
   const { previous: prevPage } = useHistoryStore();
 
   // Check if coming from another page
@@ -49,8 +57,12 @@ function RouteComponent() {
     setShowBlocks(false);
   };
 
-  // SSE Part
+  // -------- SSE Part --------
   const esHandle = React.useRef<null | EventSource>(null);
+  const [stats, setStats] = React.useState<UpdatableStats>({
+    players: generalInfo.players,
+    status: generalInfo.status,
+  });
 
   const connectSSE = () => {
     if (!esHandle.current) {
@@ -62,8 +74,7 @@ function RouteComponent() {
     }
 
     esHandle.current.onmessage = (ev) => {
-      console.log("MESSAGE! ");
-      console.log(ev.data);
+      setStats(JSON.parse(ev.data));
     };
 
     esHandle.current.onerror = (ev) => {
@@ -111,7 +122,7 @@ function RouteComponent() {
                     title={generalInfo.title}
                     game={generalInfo.game}
                     version={generalInfo.version}
-                    status="online"
+                    status={stats.status}
                     back={back}
                   />
                 </Animate>
@@ -220,7 +231,11 @@ function RouteComponent() {
                 shouldAnimate
                 showBlocks
               >
-                <PlayerCounter players={3} maxPlayers={10} active={true} />
+                <PlayerCounter
+                  players={stats.players}
+                  maxPlayers={generalInfo.max_players!}
+                  active={true}
+                />
               </Animate>
             )}
           </AnimatePresence>

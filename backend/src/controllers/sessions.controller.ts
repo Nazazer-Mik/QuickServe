@@ -45,18 +45,7 @@ export class SessionsController {
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
 
-      let counter = 0;
-      const intervalId = setInterval(() => {
-        counter++;
-        console.log('Message number: ' + counter);
-        res.write('data: Message num ' + counter + ' \n\n');
-      }, 1000);
-
-      req.on('close', () => {
-        console.log('CONNECTION CLOSED');
-        clearInterval(intervalId);
-        res.end();
-      });
+      await this.sessions.getSessionStreaming(req, res, sessionId);
     } catch (e) {
       next(e);
     }

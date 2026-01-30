@@ -5,6 +5,8 @@ import { HttpException } from '@/exceptions/httpException';
 import { WebSocket } from 'ws';
 import { BasicService } from './basic.service';
 import Game from '@/interfaces/games.interface';
+import { RequestWithUser } from '@/interfaces/auth.interface';
+import { Response } from 'express';
 
 interface SessionsShort extends Game {
   title: string;
@@ -35,9 +37,12 @@ export class SessionsService {
     return rows;
   }
 
-  public async getSessionStatic(userId: number, sessionID: string): Promise<Pick<SessionData, 'password'> & Times> {
+  public async getSessionStatic(
+    userId: number,
+    sessionID: string,
+  ): Promise<Pick<SessionData, 'password'> & SessionsShort & Times & { max_players: number }> {
     const query = `
-    SELECT s.title, g.name AS game, v.version, s.admin_id_fk, s.uptime, s.created_time FROM sessions s
+    SELECT s.title, g.name AS game, v.version, s.admin_id_fk, s.uptime, s.created_time, g.max_players, s.status, s.players FROM sessions s
     INNER JOIN games g ON g.id = game_id_fk
     INNER JOIN versions v ON v.id = version_id_fk
     WHERE s.id = $1;
@@ -49,6 +54,30 @@ export class SessionsService {
     }
 
     return { ...rows[0], admin_id_fk: undefined };
+  }
+
+  public async getSessionStreaming(req: RequestWithUser, res: Response, sessionID: string): Promise<void> {
+    const getStats = async () => {
+      const { rows } = await pg.query(
+        `SELECT status, players, admin_id_fk FROM sessions s
+        WHERE id = $1;`,
+        [sessionID],
+      );
+
+      // CHECK USER ID MATCHES
+
+      return { ...rows[0], admin_id_fk: undefined };
+    };
+
+    const intervalId = setInterval(async () => {
+      const stats = await getStats();
+      res.write(`data: ${JSON.stringify(stats)}\n\n`);
+    }, 1000);
+
+    req.on('close', () => {
+      clearInterval(intervalId);
+      res.end();
+    });
   }
 
   public async createSession(pref: SessionData, userId: number, socket: WebSocket): Promise<void> {
