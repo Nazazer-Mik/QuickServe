@@ -1,7 +1,8 @@
-import app from '@/server';
+class SocketReceiver {
+  public static findRoute(data: string) {
+    console.log('DATA RECEIVED FROM WS: ');
+    console.log(data);
+  }
+}
 
-const ws = app.getSocket();
-
-ws.on('message', function message(data) {
-  console.log('WS MESSAGE: ' + data);
-});
+export default SocketReceiver;

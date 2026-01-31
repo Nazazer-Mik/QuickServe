@@ -1,6 +1,6 @@
 import { HttpException } from '@/exceptions/httpException';
 import { RequestWithUser } from '@/interfaces/auth.interface';
-import SessionData from '@/interfaces/sessions.interface';
+import SessionData, { SessionAction } from '@/interfaces/sessions.interface';
 import app from '@/server';
 import { SessionsService } from '@/services/sessions.service';
 import { NextFunction, Response } from 'express';
@@ -49,7 +49,7 @@ export class SessionsController {
     try {
       const socket = app.getSocket();
       const sessionId = req.params.id;
-      const action = req.body.action;
+      const action = req.body.action as SessionAction;
 
       if (!action) {
         throw new HttpException(400, 'Missing action type!');

@@ -1,4 +1,4 @@
-import SessionData, { SessionStatus, SessionStatusPositive } from '@/interfaces/sessions.interface';
+import SessionData, { SessionAction, SessionStatus, SessionStatusPositive } from '@/interfaces/sessions.interface';
 import { Service } from 'typedi';
 import pg from '@database';
 import { HttpException } from '@/exceptions/httpException';
@@ -121,17 +121,44 @@ export class SessionsService {
     await pg.query('UPDATE sessions SET status = $1 WHERE id = $2;', [nextStatus, sessionId]);
   }
 
-  public async processAction(sessionId: string, userId: number, action: string, socket: WebSocket): Promise<void> {
-    const { rows, rowCount } = await pg.query('');
+  public async processAction(sessionId: string, userId: number, action: SessionAction, socket: WebSocket): Promise<void> {
+    const { rows, rowCount } = await pg.query(
+      `SELECT admin_id_fk, status FROM sessions
+      WHERE id = $1;`,
+      [sessionId],
+    );
 
     if (!rowCount) {
       throw new HttpException(400, 'Wrong session ID!');
     }
 
-    if (rows[0].admin_id_fk !== userId) {
+    const sessionData = rows[0] as { admin_id_fk: number; status: SessionStatus };
+
+    if (sessionData.admin_id_fk !== userId) {
       throw new HttpException(403, 'Insufficient rights to make an action!');
     }
 
-    // socket.send('Press F');
+    const switchSession = async () => {
+      let nextStatus: SessionStatus | null;
+      let actionPrecise = '';
+      if (sessionData.status === 'online') {
+        nextStatus = 'stopping';
+        actionPrecise = 'STOP';
+      } else if (sessionData.status === 'stopped') {
+        nextStatus = 'starting';
+        actionPrecise = 'START';
+      }
+
+      if (!nextStatus) return;
+
+      await pg.query('UPDATE sessions SET status = $1 WHERE id = $2;', [nextStatus, sessionId]);
+      socket.send(JSON.stringify({ type: actionPrecise, sessionId }));
+    };
+
+    switch (action) {
+      case 'switch':
+        await switchSession();
+        break;
+    }
   }
 }

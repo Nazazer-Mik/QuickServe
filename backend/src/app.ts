@@ -13,6 +13,7 @@ import { Routes } from '@interfaces/routes.interface';
 import { ErrorMiddleware } from '@middlewares/error.middleware';
 import { logger, stream } from '@utils/logger';
 import { WebSocket } from 'ws';
+import SocketReceiver from './controllers/basic.controller';
 
 export class App {
   // Standard Express tools
@@ -50,6 +51,8 @@ export class App {
       this.ws.on('close', () => {
         console.log('Disconnected from Basic!');
       });
+
+      this.ws.on('message', SocketReceiver.findRoute);
     } catch (e) {
       console.log(e);
     }
