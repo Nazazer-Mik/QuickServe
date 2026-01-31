@@ -63,6 +63,22 @@ export class SessionsController {
     }
   };
 
+  public uploadSave = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const sessionId = req.params.id;
+
+      if (!req.files) {
+        throw new HttpException(400, 'No files were uploaded!');
+      }
+
+      console.log(req.files);
+
+      res.send('OK');
+    } catch (e) {
+      next(e);
+    }
+  };
+
   public createSession = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const socket = app.getSocket();

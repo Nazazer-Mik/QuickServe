@@ -1,0 +1,47 @@
+import { Button } from "@/components/retroui/Button";
+import $api from "@/http/axios-client";
+import React, { type ChangeEvent } from "react";
+import { PiUploadSimpleBold } from "react-icons/pi";
+import { toast } from "sonner";
+
+export default function UploadSaveButton(props: { sessionId: string }) {
+  const uploadRef = React.useRef<HTMLInputElement | null>(null);
+
+  const processUpload = async (e: ChangeEvent<HTMLInputElement>) => {
+    try {
+      if (!e.target.files?.length) return;
+
+      const file = e.target.files[0];
+      const formData = new FormData();
+      formData.append(file.name, file);
+
+      await $api.post(`/sessions/upload/${props.sessionId}`, formData);
+
+      toast.success("Save uploaded successfully!");
+    } catch (e) {
+      console.log(e);
+      toast.error("Something went wrong!");
+    }
+  };
+
+  return (
+    <form onSubmit={() => console.log("SUBMITTED")}>
+      <Button
+        className="aspect-square"
+        type="button"
+        onClick={() => uploadRef.current?.click()}
+      >
+        <PiUploadSimpleBold className="text-3xl stroke-main-black stroke-5 aspect-square w-7" />
+      </Button>
+
+      <input
+        type="file"
+        name="save"
+        accept=".zip,.wld,.msav"
+        className="hidden"
+        ref={uploadRef}
+        onChange={processUpload}
+      />
+    </form>
+  );
+}

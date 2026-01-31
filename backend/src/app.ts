@@ -14,6 +14,7 @@ import { ErrorMiddleware } from '@middlewares/error.middleware';
 import { logger, stream } from '@utils/logger';
 import { WebSocket } from 'ws';
 import SocketReceiver from './controllers/basic.controller';
+import fileUpload from 'express-fileupload';
 
 export class App {
   // Standard Express tools
@@ -82,6 +83,7 @@ export class App {
     this.app.use(cors({ origin: ORIGIN, credentials: CREDENTIALS }));
     this.app.use(hpp());
     this.app.use(helmet());
+    this.app.use(fileUpload());
     this.app.use(
       compression({
         filter: (req, res) => req.headers.accept !== 'text/event-stream',

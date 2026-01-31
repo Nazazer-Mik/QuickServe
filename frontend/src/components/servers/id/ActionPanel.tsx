@@ -11,6 +11,8 @@ import $api from "@/http/axios-client";
 import { useNavigate } from "@tanstack/react-router";
 import { Dialog } from "@/components/retroui/Dialog";
 import { Text } from "@/components/retroui/Text";
+import React from "react";
+import UploadSaveButton from "./UploadSaveButton";
 
 interface Props {
   status: SessionStatus;
@@ -29,6 +31,7 @@ export default function ActionPanel(props: Props) {
 
   // Action buttons
   type Action = "switch" | "restart" | "upload" | "download" | "delete";
+
   const processAction = async (action: Action) => {
     try {
       let msg = "";
@@ -56,6 +59,7 @@ export default function ActionPanel(props: Props) {
       }
     } catch (e) {
       console.log(e);
+      toast.error("Something went wrong!");
     }
   };
 
@@ -79,12 +83,9 @@ export default function ActionPanel(props: Props) {
         >
           <VscDebugRestart className="text-3xl stroke-main-black stroke-[0.5] aspect-square w-7" />
         </Button>
-        <Button
-          className="aspect-square"
-          onClick={() => processAction("upload")}
-        >
-          <PiUploadSimpleBold className="text-3xl stroke-main-black stroke-5 aspect-square w-7" />
-        </Button>
+
+        <UploadSaveButton sessionId={sessionId} />
+
         <Button
           className="aspect-square"
           onClick={() => processAction("download")}
