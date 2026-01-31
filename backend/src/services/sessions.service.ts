@@ -26,6 +26,18 @@ function isSessionStatusPositive(status: SessionStatus): status is SessionStatus
 
 @Service()
 export class SessionsService {
+  public async checkUserOwnsSession(userId: number, sessionId: string) {
+    const { rows, rowCount } = await pg.query('SELECT admin_id_fk FROM sessions WHERE id = $1;', [sessionId]);
+
+    if (!rowCount) {
+      throw new HttpException(400, 'Wrong session ID.');
+    }
+
+    if (rows[0].admin_id_fk !== userId) {
+      throw new HttpException(403, 'Insufficient permissions to access/modify data.');
+    }
+  }
+
   public async getSessions(userId: number): Promise<SessionsShort[]> {
     const query = `
     SELECT s.id, s.title, g.name, v.version, s.players, g.max_players, s.status FROM sessions s

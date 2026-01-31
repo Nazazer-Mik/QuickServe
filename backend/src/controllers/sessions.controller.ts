@@ -73,6 +73,8 @@ export class SessionsController {
         throw new HttpException(400, 'No files were uploaded!');
       }
 
+      await this.sessions.checkUserOwnsSession(req.user.id, sessionId);
+
       const saveFile = req.files.saveFile as UploadedFile;
       const filePath = await BackupService.createBackupRecord(req.user.id, sessionId, saveFile.name);
       saveFile.mv(filePath, err => {
@@ -82,6 +84,20 @@ export class SessionsController {
       });
 
       res.send('OK');
+    } catch (e) {
+      next(e);
+    }
+  };
+
+  public downloadSave = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const sessionId = req.params.id;
+
+      await this.sessions.checkUserOwnsSession(req.user.id, sessionId);
+      const fileData = await BackupService.getLatestBackupPath(sessionId);
+
+      res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
+      res.download(fileData.filepath + fileData.filename, fileData.filename);
     } catch (e) {
       next(e);
     }

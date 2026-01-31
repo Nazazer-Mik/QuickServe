@@ -13,6 +13,7 @@ import { Dialog } from "@/components/retroui/Dialog";
 import { Text } from "@/components/retroui/Text";
 import React from "react";
 import UploadSaveButton from "./UploadSaveButton";
+import DownloadSaveButton from "./DownloadSaveButton";
 
 interface Props {
   status: SessionStatus;
@@ -86,12 +87,8 @@ export default function ActionPanel(props: Props) {
 
         <UploadSaveButton sessionId={sessionId} />
 
-        <Button
-          className="aspect-square"
-          onClick={() => processAction("download")}
-        >
-          <PiDownloadSimpleBold className="text-3xl stroke-main-black stroke-5 aspect-square w-7" />
-        </Button>
+        <DownloadSaveButton sessionId={sessionId} />
+
         <Dialog.Trigger asChild>
           <Button className="aspect-square bg-main-red/70 hover:bg-main-red/100">
             <RiDeleteBin6Line className="text-3xl stroke-main-black stroke-1 aspect-square w-7" />

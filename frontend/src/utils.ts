@@ -17,3 +17,16 @@ export function isValueInArray<T>(val: T, arr: T[]) {
 export function isStatusPositive(status: SessionStatus) {
   return isValueInArray(status, ["creating", "starting", "online"]);
 }
+
+export function downloadFile(blob: Blob, filename: string) {
+  const url = window.URL.createObjectURL(blob);
+
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+
+  a.remove();
+  window.URL.revokeObjectURL(url);
+}
