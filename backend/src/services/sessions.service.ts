@@ -184,8 +184,4 @@ export class SessionsService {
         break;
     }
   }
-
-  public async uploadSave(sessionId: string): Promise<void> {
-    //
-  }
 }

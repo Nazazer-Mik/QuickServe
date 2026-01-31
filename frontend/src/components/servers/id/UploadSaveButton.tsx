@@ -13,7 +13,7 @@ export default function UploadSaveButton(props: { sessionId: string }) {
 
       const file = e.target.files[0];
       const formData = new FormData();
-      formData.append(file.name, file);
+      formData.append("saveFile", file);
 
       await $api.post(`/sessions/upload/${props.sessionId}`, formData);
 

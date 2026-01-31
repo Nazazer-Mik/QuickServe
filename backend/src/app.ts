@@ -15,6 +15,7 @@ import { logger, stream } from '@utils/logger';
 import { WebSocket } from 'ws';
 import SocketReceiver from './controllers/basic.controller';
 import fileUpload from 'express-fileupload';
+import { BackupService } from './services/backup.service';
 
 export class App {
   // Standard Express tools
@@ -35,6 +36,7 @@ export class App {
     this.initializeSwagger();
     this.initializeErrorHandling();
     this.initializeSockets();
+    BackupService.checkCreateBackupFolder();
   }
 
   public initializeSockets() {

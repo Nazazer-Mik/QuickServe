@@ -2,8 +2,10 @@ import { HttpException } from '@/exceptions/httpException';
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import SessionData, { SessionAction } from '@/interfaces/sessions.interface';
 import app from '@/server';
+import { BackupService } from '@/services/backup.service';
 import { SessionsService } from '@/services/sessions.service';
 import { NextFunction, Response } from 'express';
+import { UploadedFile } from 'express-fileupload';
 import Container from 'typedi';
 
 export class SessionsController {
@@ -71,7 +73,13 @@ export class SessionsController {
         throw new HttpException(400, 'No files were uploaded!');
       }
 
-      console.log(req.files);
+      const saveFile = req.files.saveFile as UploadedFile;
+      const filePath = await BackupService.createBackupRecord(req.user.id, sessionId, saveFile.name);
+      saveFile.mv(filePath, err => {
+        if (err) {
+          throw new HttpException(500, 'Something went wrong when saving the file!');
+        }
+      });
 
       res.send('OK');
     } catch (e) {
