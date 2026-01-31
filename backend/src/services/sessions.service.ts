@@ -31,7 +31,7 @@ export class SessionsService {
     SELECT s.id, s.title, g.name, v.version, s.players, g.max_players, s.status FROM sessions s
     INNER JOIN games g ON g.id = game_id_fk
     INNER JOIN versions v ON v.id = version_id_fk
-    WHERE admin_id_fk = $1 ORDER BY s.created_time;
+    WHERE admin_id_fk = $1 AND to_be_deleted = FALSE ORDER BY s.created_time;
     `;
     const { rows } = await pg.query(query, [userId]);
     return rows;
@@ -128,6 +128,8 @@ export class SessionsService {
       [sessionId],
     );
 
+    // ------------------ Checks ------------------
+
     if (!rowCount) {
       throw new HttpException(400, 'Wrong session ID!');
     }
@@ -137,6 +139,9 @@ export class SessionsService {
     if (sessionData.admin_id_fk !== userId) {
       throw new HttpException(403, 'Insufficient rights to make an action!');
     }
+
+    // ------------------ Action Logic ------------------
+    const updateSessionStatus = (status: SessionStatus, id: string) => pg.query('UPDATE sessions SET status = $1 WHERE id = $2;', [status, id]);
 
     const switchSession = async () => {
       let nextStatus: SessionStatus | null;
@@ -151,13 +156,30 @@ export class SessionsService {
 
       if (!nextStatus) return;
 
-      await pg.query('UPDATE sessions SET status = $1 WHERE id = $2;', [nextStatus, sessionId]);
+      await updateSessionStatus(nextStatus, sessionId);
       socket.send(JSON.stringify({ type: actionPrecise, sessionId }));
+    };
+
+    const restartSession = async () => {
+      await updateSessionStatus('starting', sessionId);
+      socket.send(JSON.stringify({ type: 'RESTART', sessionId }));
+    };
+
+    const removeSession = async () => {
+      await updateSessionStatus('stopping', sessionId);
+      await pg.query('UPDATE sessions SET to_be_deleted = TRUE WHERE id = $1;', [sessionId]);
+      socket.send(JSON.stringify({ type: 'STOP', sessionId }));
     };
 
     switch (action) {
       case 'switch':
         await switchSession();
+        break;
+      case 'restart':
+        await restartSession();
+        break;
+      case 'delete':
+        await removeSession();
         break;
     }
   }

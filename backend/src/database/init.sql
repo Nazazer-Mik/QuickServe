@@ -49,7 +49,8 @@ CREATE TABLE "sessions"(
     "uptime" BIGINT DEFAULT 0,
     "players" INTEGER DEFAULT 0,
     "status" VARCHAR(255) DEFAULT 'creating',
-    "server_id_fk" INT REFERENCES servers("id")
+    "server_id_fk" INT REFERENCES servers("id"),
+    "to_be_deleted" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
 -- Filling up with games --
