@@ -22,9 +22,6 @@ export class SessionsController {
   public getSessionStatic = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const sessionId = req.params.id;
-      if (!sessionId) {
-        throw new HttpException(400, 'Missing session ID in request.');
-      }
 
       const servers = await this.sessions.getSessionStatic(req.user.id, sessionId);
 
@@ -37,15 +34,24 @@ export class SessionsController {
   public getSessionStreaming = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const sessionId = req.params.id;
-      if (!sessionId) {
-        throw new HttpException(400, 'Missing session ID in request.');
-      }
 
       res.setHeader('Content-Type', 'text/event-stream');
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
 
       await this.sessions.getSessionStreaming(req, res, sessionId);
+    } catch (e) {
+      next(e);
+    }
+  };
+
+  public processAction = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const sessionId = req.params.id;
+
+      console.log('SESSION ID: ' + sessionId);
+
+      res.send('OK');
     } catch (e) {
       next(e);
     }
@@ -73,9 +79,6 @@ export class SessionsController {
       const socket = app.getSocket();
       const sessionId = req.body.id as string | null;
 
-      if (!sessionId) {
-        throw new HttpException(400, 'Session ID is missing!');
-      }
       await this.sessions.switchSessionState(sessionId, socket);
 
       res.send('ok');

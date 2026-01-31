@@ -70,6 +70,7 @@ function RouteComponent() {
         import.meta.env.VITE_ENDPOINT_ADDRESS +
           "/sessions/streaming/" +
           sessionId,
+        { withCredentials: true },
       );
     }
 
@@ -138,7 +139,7 @@ function RouteComponent() {
                     shouldAnimate
                     showBlocks
                   >
-                    <ActionPanel status={stats.status} />
+                    <ActionPanel status={stats.status} sessionId={sessionId} />
                   </Animate>
                 )}
               </AnimatePresence>
@@ -161,7 +162,7 @@ function RouteComponent() {
                 )}
               </AnimatePresence>
 
-              <div className="flex flex-col justify-between items-center">
+              <div className="flex flex-col justify-between items-center gap-5">
                 <AnimatePresence>
                   {showBlocks && (
                     <Animate

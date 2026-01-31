@@ -1,6 +1,7 @@
 import { SessionsController } from '@/controllers/sessions.controller';
 import { Routes } from '@/interfaces/routes.interface';
 import { AuthMiddleware } from '@/middlewares/auth.middleware';
+import { SseAuthMiddleware } from '@/middlewares/sseAuth.middleware';
 import { Router } from 'express';
 
 export class SessionsRoute implements Routes {
@@ -14,7 +15,8 @@ export class SessionsRoute implements Routes {
   private initializeRoutes() {
     this.router.get('/sessions', AuthMiddleware, this.sessions.getSessions);
     this.router.get('/sessions/static/:id', AuthMiddleware, this.sessions.getSessionStatic);
-    this.router.get('/sessions/streaming/:id' /*, AuthMiddleware*/, this.sessions.getSessionStreaming);
+    this.router.get('/sessions/streaming/:id', SseAuthMiddleware, this.sessions.getSessionStreaming);
+    this.router.post('/sessions/action/:id', AuthMiddleware, this.sessions.processAction);
     this.router.post('/sessions', AuthMiddleware, this.sessions.createSession);
     this.router.put('/sessions/switch', AuthMiddleware, this.sessions.switchSessionState);
   }
