@@ -138,7 +138,7 @@ function RouteComponent() {
                     shouldAnimate
                     showBlocks
                   >
-                    <ActionPanel />
+                    <ActionPanel status={stats.status} />
                   </Animate>
                 )}
               </AnimatePresence>
