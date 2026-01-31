@@ -47,7 +47,7 @@ export default function ActionPanel(props: Props) {
 
       if (msg) toast.info(msg);
 
-      await $api.post(`/sessions/action/${sessionId}`);
+      await $api.post(`/sessions/action/${sessionId}`, { action });
     } catch (e) {
       console.log(e);
     }

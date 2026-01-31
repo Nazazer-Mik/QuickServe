@@ -120,4 +120,18 @@ export class SessionsService {
     socket.send(socketMsg);
     await pg.query('UPDATE sessions SET status = $1 WHERE id = $2;', [nextStatus, sessionId]);
   }
+
+  public async processAction(sessionId: string, userId: number, action: string, socket: WebSocket): Promise<void> {
+    const { rows, rowCount } = await pg.query('');
+
+    if (!rowCount) {
+      throw new HttpException(400, 'Wrong session ID!');
+    }
+
+    if (rows[0].admin_id_fk !== userId) {
+      throw new HttpException(403, 'Insufficient rights to make an action!');
+    }
+
+    // socket.send('Press F');
+  }
 }

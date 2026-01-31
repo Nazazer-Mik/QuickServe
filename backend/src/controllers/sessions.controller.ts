@@ -47,9 +47,15 @@ export class SessionsController {
 
   public processAction = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const socket = app.getSocket();
       const sessionId = req.params.id;
+      const action = req.body.action;
 
-      console.log('SESSION ID: ' + sessionId);
+      if (!action) {
+        throw new HttpException(400, 'Missing action type!');
+      }
+
+      await this.sessions.processAction(sessionId, req.user.id, action, socket);
 
       res.send('OK');
     } catch (e) {
