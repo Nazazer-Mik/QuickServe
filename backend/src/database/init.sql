@@ -53,6 +53,14 @@ CREATE TABLE "sessions"(
     "to_be_deleted" BOOLEAN NOT NULL DEFAULT FALSE
 );
 
+CREATE TABLE "saves"(
+    "id" BIGSERIAL PRIMARY KEY,
+    "session_id_fk" UUID NOT NULL REFERENCES sessions("id") ON DELETE CASCADE,
+    "filepath" VARCHAR(255) NOT NULL,
+    "filename" VARCHAR(255) NOT NULL,
+    "created_time" TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Filling up with games --
 INSERT INTO games(name, max_players) VALUES('Minecraft', 25);
 INSERT INTO games(name, max_players) VALUES('Factorio', 12);

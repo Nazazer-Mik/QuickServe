@@ -104,7 +104,13 @@ export default function ActionPanel(props: Props) {
         </Dialog.Header>
         <section className="flex flex-col gap-4 p-4">
           <section className="text-lg">
-            <p>This action cannot be undone.</p>
+            <p>
+              This game server and all associated save data will be deleted.
+              <br />
+              <b>
+                <u>This action cannot be undone.</u>
+              </b>
+            </p>
           </section>
         </section>
         <Dialog.Footer>

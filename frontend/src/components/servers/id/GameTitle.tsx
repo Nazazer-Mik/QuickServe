@@ -40,7 +40,7 @@ export default function GameTitle(props: Props) {
         </div>
       </div>
       <div
-        className={`${statusColor[status]} shadow-[5px_5px_1px_rgba(0_0_0_/_1)] p-5 flex justify-center items-center`}
+        className={`${statusColor[status]} shadow-[5px_5px_1px_rgba(0_0_0_/_1)] p-5 flex justify-center items-center select-none`}
       >
         <p className="font-bold text-lg">{status.toUpperCase()}</p>
       </div>

@@ -149,11 +149,12 @@ export class SessionsService {
       if (sessionData.status === 'online') {
         nextStatus = 'stopping';
         actionPrecise = 'STOP';
-      } else if (sessionData.status === 'stopped') {
+      } else if (sessionData.status === 'stopped' || sessionData.status === 'crashed') {
         nextStatus = 'starting';
         actionPrecise = 'START';
       }
 
+      // If state is intermediary (starting/stopping) - do nothing.
       if (!nextStatus) return;
 
       await updateSessionStatus(nextStatus, sessionId);
