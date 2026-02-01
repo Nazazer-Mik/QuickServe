@@ -145,6 +145,7 @@ function RouteComponent() {
                       status={stats.status}
                       sessionId={sessionId}
                       hasSave={stats.saved}
+                      game={generalInfo.game}
                     />
                   </Animate>
                 )}

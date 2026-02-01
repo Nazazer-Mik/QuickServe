@@ -5,7 +5,10 @@ import React, { type ChangeEvent } from "react";
 import { PiUploadSimpleBold } from "react-icons/pi";
 import { toast } from "sonner";
 
-export default function UploadSaveButton(props: { sessionId: string }) {
+export default function UploadSaveButton(props: {
+  sessionId: string;
+  game: string;
+}) {
   const uploadRef = React.useRef<HTMLInputElement | null>(null);
 
   const processUpload = async (e: ChangeEvent<HTMLInputElement>) => {
@@ -35,6 +38,17 @@ export default function UploadSaveButton(props: { sessionId: string }) {
     }
   };
 
+  const chooseExtension = () => {
+    switch (props.game) {
+      case "Terraria":
+        return ".wld";
+      case "Mindustry":
+        return ".msav";
+      default:
+        return ".zip";
+    }
+  };
+
   return (
     <form onSubmit={() => console.log("SUBMITTED")}>
       <Button
@@ -48,7 +62,7 @@ export default function UploadSaveButton(props: { sessionId: string }) {
       <input
         type="file"
         name="save"
-        accept=".zip,.wld,.msav"
+        accept={chooseExtension()}
         className="hidden"
         ref={uploadRef}
         onChange={processUpload}

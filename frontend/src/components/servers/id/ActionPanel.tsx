@@ -17,10 +17,11 @@ interface Props {
   status: SessionStatus;
   sessionId: string;
   hasSave: boolean;
+  game: string;
 }
 
 export default function ActionPanel(props: Props) {
-  const { status, sessionId, hasSave } = props;
+  const { status, sessionId, hasSave, game } = props;
   const navigate = useNavigate({ from: "/servers/$sessionId" });
 
   const launchButtonDisabled = !isValueInArray(status, [
@@ -84,7 +85,7 @@ export default function ActionPanel(props: Props) {
           <VscDebugRestart className="text-3xl stroke-main-black stroke-[0.5] aspect-square w-7" />
         </Button>
 
-        <UploadSaveButton sessionId={sessionId} />
+        <UploadSaveButton sessionId={sessionId} game={game} />
 
         <DownloadSaveButton sessionId={sessionId} disabled={!hasSave} />
 
