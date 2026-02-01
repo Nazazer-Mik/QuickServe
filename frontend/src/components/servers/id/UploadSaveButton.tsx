@@ -1,5 +1,6 @@
 import { Button } from "@/components/retroui/Button";
 import $api from "@/http/axios-client";
+import { AxiosError } from "axios";
 import React, { type ChangeEvent } from "react";
 import { PiUploadSimpleBold } from "react-icons/pi";
 import { toast } from "sonner";
@@ -18,9 +19,19 @@ export default function UploadSaveButton(props: { sessionId: string }) {
       await $api.post(`/sessions/upload/${props.sessionId}`, formData);
 
       toast.success("Save uploaded successfully!");
+      // Clear file picker
+      if (uploadRef.current) {
+        uploadRef.current.value = "";
+      }
     } catch (e) {
-      console.log(e);
-      toast.error("Something went wrong!");
+      if (e instanceof AxiosError) {
+        if (e.status === 400) {
+          toast.error(e.response?.data.message);
+        } else {
+          console.log(e);
+          toast.error("Something went wrong!");
+        }
+      }
     }
   };
 
