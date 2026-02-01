@@ -4,7 +4,10 @@ import { downloadFile } from "@/utils";
 import { PiDownloadSimpleBold } from "react-icons/pi";
 import { toast } from "sonner";
 
-export default function DownloadSaveButton(props: { sessionId: string }) {
+export default function DownloadSaveButton(props: {
+  sessionId: string;
+  disabled: boolean;
+}) {
   const requestFile = async () => {
     try {
       const res = await $api.get(`/sessions/download/${props.sessionId}`, {
@@ -22,7 +25,11 @@ export default function DownloadSaveButton(props: { sessionId: string }) {
   };
 
   return (
-    <Button className="aspect-square" onClick={requestFile}>
+    <Button
+      className={`aspect-square ${props.disabled ? "grayscale select-none pointer-events-none" : ""}`}
+      onClick={requestFile}
+      disabled={props.disabled}
+    >
       <PiDownloadSimpleBold className="text-3xl stroke-main-black stroke-5 aspect-square w-7" />
     </Button>
   );

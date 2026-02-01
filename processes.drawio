@@ -1,6 +1,6 @@
 <mxfile host="Electron" agent="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) draw.io/29.3.6 Chrome/140.0.7339.249 Electron/38.8.0 Safari/537.36" version="29.3.6">
   <diagram name="Page-1" id="2guiPweEiXINAye-XFoO">
-    <mxGraphModel dx="805" dy="470" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
+    <mxGraphModel dx="1173" dy="686" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="850" pageHeight="1100" math="0" shadow="0">
       <root>
         <mxCell id="0" />
         <mxCell id="1" parent="0" />
@@ -11,7 +11,7 @@
           <mxGeometry height="30" width="60" x="140" y="110" as="geometry" />
         </mxCell>
         <mxCell id="wpuDieFj7MiYHg3_tFY1-3" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="" vertex="1">
-          <mxGeometry height="210" width="510" x="120" y="170" as="geometry" />
+          <mxGeometry height="300" width="510" x="120" y="170" as="geometry" />
         </mxCell>
         <mxCell id="wpuDieFj7MiYHg3_tFY1-4" parent="1" style="text;html=1;whiteSpace=wrap;strokeColor=none;fillColor=none;align=center;verticalAlign=middle;rounded=0;" value="Delete server" vertex="1">
           <mxGeometry height="30" width="100" x="120" y="170" as="geometry" />
@@ -43,8 +43,14 @@
         <mxCell id="wpuDieFj7MiYHg3_tFY1-12" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Check to_be_deleted field" vertex="1">
           <mxGeometry height="60" width="100" x="320" y="295" as="geometry" />
         </mxCell>
-        <mxCell id="wpuDieFj7MiYHg3_tFY1-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="If true, remove session record from DB" vertex="1">
+        <mxCell id="e4pAt9X6-X5HTZTuZxEO-2" edge="1" parent="1" source="wpuDieFj7MiYHg3_tFY1-14" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;" target="e4pAt9X6-X5HTZTuZxEO-1">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="wpuDieFj7MiYHg3_tFY1-14" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="If true, remove save files" vertex="1">
           <mxGeometry height="60" width="130" x="480" y="295" as="geometry" />
+        </mxCell>
+        <mxCell id="e4pAt9X6-X5HTZTuZxEO-1" parent="1" style="rounded=0;whiteSpace=wrap;html=1;" value="Remove session record from DB" vertex="1">
+          <mxGeometry height="60" width="120" x="485" y="390" as="geometry" />
         </mxCell>
       </root>
     </mxGraphModel>

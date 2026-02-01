@@ -21,6 +21,7 @@ import React from "react";
 interface UpdatableStats {
   players: number;
   status: SessionStatus;
+  saved: boolean;
 }
 
 async function getGeneralInfo(
@@ -62,6 +63,7 @@ function RouteComponent() {
   const [stats, setStats] = React.useState<UpdatableStats>({
     players: generalInfo.players,
     status: generalInfo.status,
+    saved: generalInfo.saved,
   });
 
   const connectSSE = () => {
@@ -139,7 +141,11 @@ function RouteComponent() {
                     shouldAnimate
                     showBlocks
                   >
-                    <ActionPanel status={stats.status} sessionId={sessionId} />
+                    <ActionPanel
+                      status={stats.status}
+                      sessionId={sessionId}
+                      hasSave={stats.saved}
+                    />
                   </Animate>
                 )}
               </AnimatePresence>

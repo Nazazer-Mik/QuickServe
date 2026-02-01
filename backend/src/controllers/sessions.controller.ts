@@ -25,9 +25,9 @@ export class SessionsController {
     try {
       const sessionId = req.params.id;
 
-      const servers = await this.sessions.getSessionStatic(req.user.id, sessionId);
+      const server = await this.sessions.getSessionStatic(req.user.id, sessionId);
 
-      res.status(200).json(servers);
+      res.status(200).json(server);
     } catch (e) {
       next(e);
     }

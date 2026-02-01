@@ -1,6 +1,5 @@
 import { FiPlay } from "react-icons/fi";
 import { VscDebugRestart } from "react-icons/vsc";
-import { PiUploadSimpleBold, PiDownloadSimpleBold } from "react-icons/pi";
 import { Button } from "@/components/retroui/Button";
 import { RiDeleteBin6Line } from "react-icons/ri";
 import { FaPause } from "react-icons/fa6";
@@ -11,17 +10,17 @@ import $api from "@/http/axios-client";
 import { useNavigate } from "@tanstack/react-router";
 import { Dialog } from "@/components/retroui/Dialog";
 import { Text } from "@/components/retroui/Text";
-import React from "react";
 import UploadSaveButton from "./UploadSaveButton";
 import DownloadSaveButton from "./DownloadSaveButton";
 
 interface Props {
   status: SessionStatus;
   sessionId: string;
+  hasSave: boolean;
 }
 
 export default function ActionPanel(props: Props) {
-  const { status, sessionId } = props;
+  const { status, sessionId, hasSave } = props;
   const navigate = useNavigate({ from: "/servers/$sessionId" });
 
   const launchButtonDisabled = !isValueInArray(status, [
@@ -87,7 +86,7 @@ export default function ActionPanel(props: Props) {
 
         <UploadSaveButton sessionId={sessionId} />
 
-        <DownloadSaveButton sessionId={sessionId} />
+        <DownloadSaveButton sessionId={sessionId} disabled={!hasSave} />
 
         <Dialog.Trigger asChild>
           <Button className="aspect-square bg-main-red/70 hover:bg-main-red/100">

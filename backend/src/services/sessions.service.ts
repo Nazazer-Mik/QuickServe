@@ -52,9 +52,15 @@ export class SessionsService {
   public async getSessionStatic(
     userId: number,
     sessionID: string,
-  ): Promise<Pick<SessionData, 'password'> & SessionsShort & Times & { max_players: number }> {
+  ): Promise<Pick<SessionData, 'password'> & SessionsShort & Times & { max_players: number; saved: boolean }> {
     const query = `
-    SELECT s.title, g.name AS game, v.version, s.admin_id_fk, s.uptime, s.created_time, g.max_players, s.status, s.players FROM sessions s
+    SELECT s.title, g.name AS game, v.version, s.admin_id_fk, s.uptime, s.created_time, g.max_players, s.status, s.players,
+    EXISTS (
+      SELECT 1
+      FROM saves sv
+      WHERE sv.session_id_fk = s.id
+    ) AS saved
+    FROM sessions s
     INNER JOIN games g ON g.id = game_id_fk
     INNER JOIN versions v ON v.id = version_id_fk
     WHERE s.id = $1;
@@ -69,14 +75,20 @@ export class SessionsService {
   }
 
   public async getSessionStreaming(req: RequestWithUser, res: Response, sessionID: string): Promise<void> {
+    await this.checkUserOwnsSession(req.user.id, sessionID);
+
     const getStats = async () => {
       const { rows } = await pg.query(
-        `SELECT status, players, admin_id_fk FROM sessions s
+        `SELECT status, players, admin_id_fk,
+        EXISTS (
+          SELECT 1
+          FROM saves sv
+          WHERE sv.session_id_fk = s.id
+        ) AS saved
+        FROM sessions s
         WHERE id = $1;`,
         [sessionID],
       );
-
-      // CHECK USER ID MATCHES
 
       return { ...rows[0], admin_id_fk: undefined };
     };
