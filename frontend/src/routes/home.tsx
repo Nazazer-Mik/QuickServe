@@ -1,7 +1,8 @@
 import ActivityBlock from "@/components/home/ActivityBlock";
+import HorizontalHeading from "@/components/home/HorizontalHeading";
 import InfoBlock from "@/components/home/InfoBlock";
 import { AreaChart } from "@/components/retroui/charts/AreaChart";
-import { Text } from "@/components/retroui/Text";
+import Animate from "@/components/servers/id/AnimateBlocks";
 import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
 import type { HomeActivity } from "@/interfaces/activity.interface";
@@ -12,16 +13,9 @@ export const Route = createFileRoute("/home")({
   component: RouteComponent,
 });
 
-function HorizontalHeading(props: { title: string; shadow: string }) {
-  return (
-    <Text
-      as="h3"
-      className={`self-start text-4xl tracking-wide text-main-black ${props.shadow} mb-4`}
-    >
-      {props.title}
-    </Text>
-  );
-}
+const INITIAL_DELAY = 0.3;
+const DELAY_STEP = 0.05;
+const MAX_DELAY = INITIAL_DELAY + 5 * DELAY_STEP;
 
 function RouteComponent() {
   const { previous: prevPage } = useHistoryStore();
@@ -60,32 +54,80 @@ function RouteComponent() {
       <HeaderSpacer />
       <div className="w-full flex justify-center items-center mt-15">
         <div className="w-[60vw] flex flex-col justify-center items-center">
-          <HorizontalHeading
-            title="Dashboard"
-            shadow="text-shadow-[4px_0px_1px_rgba(255_204_0_/_1)]"
-          />
+          <Animate
+            delay={INITIAL_DELAY}
+            maxDelay={MAX_DELAY}
+            shouldAnimate
+            showBlocks
+            optionalStyles="self-start"
+          >
+            <HorizontalHeading
+              title="Dashboard"
+              shadow="text-shadow-[4px_0px_1px_rgba(255_204_0_/_1)]"
+            />
+          </Animate>
+
           <div className="w-full flex flex-row justify-between items-stretch gap-5 mb-20">
-            <div className="shadow-[5px_5px_1px_rgba(0_0_0_/_1)] border-7 border-main-blue">
-              <img src="src/assets/meme.gif" />
-            </div>
-            <div className="shadow-[5px_5px_1px_rgba(0_0_0_/_1)] border-7 border-main-yellow p-3">
-              <AreaChart
-                index="time"
-                categories={["players"]}
-                data={chartData}
-                className="h-full w-[35vw]"
-              />
-            </div>
-            <div className="flex flex-col justify-between gap-8">
-              <InfoBlock value={"8/12"} subtitle="Servers Online" />
-              <InfoBlock value={"5"} subtitle="Total Players" />
-            </div>
+            <Animate
+              delay={INITIAL_DELAY + DELAY_STEP}
+              maxDelay={MAX_DELAY}
+              shouldAnimate
+              showBlocks
+            >
+              <div className="shadow-[5px_5px_1px_rgba(0_0_0_/_1)] border-7 border-main-blue flex items-end bg-[#fcfcfe]">
+                <img src="src/assets/meme.gif" />
+              </div>
+            </Animate>
+            <Animate
+              delay={INITIAL_DELAY + 2 * DELAY_STEP}
+              maxDelay={MAX_DELAY}
+              shouldAnimate
+              showBlocks
+            >
+              <div className="shadow-[5px_5px_1px_rgba(0_0_0_/_1)] border-7 border-main-yellow p-3 h-full">
+                <AreaChart
+                  index="time"
+                  categories={["players"]}
+                  data={chartData}
+                  className="h-full w-[35vw]"
+                />
+              </div>
+            </Animate>
+            <Animate
+              delay={INITIAL_DELAY + 3 * DELAY_STEP}
+              maxDelay={MAX_DELAY}
+              shouldAnimate
+              showBlocks
+            >
+              <div className="flex flex-col justify-between gap-8">
+                <InfoBlock value={"8/12"} subtitle="Servers Online" />
+                <InfoBlock value={"5"} subtitle="Total Players" />
+              </div>
+            </Animate>
           </div>
-          <HorizontalHeading
-            title="Latest Activity:"
-            shadow="text-shadow-[4px_0px_1px_rgba(231_111_81_/_1)]"
-          />
-          <ActivityBlock activity={activity} />
+
+          <Animate
+            delay={INITIAL_DELAY + 4 * DELAY_STEP}
+            maxDelay={MAX_DELAY}
+            shouldAnimate
+            showBlocks
+            optionalStyles="self-start"
+          >
+            <HorizontalHeading
+              title="Latest Activity:"
+              shadow="text-shadow-[4px_0px_1px_rgba(231_111_81_/_1)]"
+            />
+          </Animate>
+
+          <Animate
+            delay={INITIAL_DELAY + 5 * DELAY_STEP}
+            maxDelay={MAX_DELAY}
+            shouldAnimate
+            showBlocks
+            optionalStyles="w-full"
+          >
+            <ActivityBlock activity={activity} />
+          </Animate>
         </div>
       </div>
     </div>
