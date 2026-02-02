@@ -40,7 +40,7 @@ export default function ParticlesBackground() {
     const geometry = new THREE.BoxGeometry(2, 2, 2);
     const material = new THREE.MeshPhongMaterial({ color: "#ffcc00" });
     const cube = new THREE.Mesh(geometry, material);
-    // cube.position.z = 3;
+    cube.position.z = 1;
     cube.receiveShadow = true;
     cube.castShadow = true;
 
@@ -58,10 +58,16 @@ export default function ParticlesBackground() {
     light.position.set(5, 5, DISTANCE_TO_PLANE / 3);
     light.castShadow = true;
 
-    light.shadow.camera.left = -planeWidth / 2;
-    light.shadow.camera.right = planeWidth / 2;
-    light.shadow.camera.top = planeHeight / 2;
-    light.shadow.camera.bottom = -planeHeight / 2;
+    light.shadow.camera = new THREE.OrthographicCamera(
+      -planeWidth / 2,
+      planeWidth / 2,
+      planeHeight / 2,
+      -planeHeight / 2,
+      0.1,
+      2 * DISTANCE_TO_PLANE,
+    );
+    light.shadow.mapSize.width = 2 * 2048;
+    light.shadow.mapSize.height = 2 * 2048;
 
     scene.add(plane, cube, light);
 
