@@ -3,6 +3,10 @@ import * as THREE from "three";
 
 const FOV = 75;
 
+function degToRad(deg: number) {
+  return (deg * Math.PI) / 180;
+}
+
 export default function ParticlesBackground() {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
 
@@ -37,10 +41,11 @@ export default function ParticlesBackground() {
     renderer.shadowMap.enabled = true;
 
     // ------ Cube ------
-    const geometry = new THREE.BoxGeometry(2, 2, 2);
+    const cubeSize = 2;
+    const geometry = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
     const material = new THREE.MeshPhongMaterial({ color: "#ffcc00" });
     const cube = new THREE.Mesh(geometry, material);
-    cube.position.z = 1;
+    cube.position.z = 2;
     cube.receiveShadow = true;
     cube.castShadow = true;
 
@@ -69,15 +74,44 @@ export default function ParticlesBackground() {
     light.shadow.mapSize.width = 2 * 2048;
     light.shadow.mapSize.height = 2 * 2048;
 
-    scene.add(plane, cube, light);
+    scene.add(plane, light);
 
     // ------ Canvas ------
     containerRef.current.innerHTML = "";
     containerRef.current.appendChild(renderer.domElement);
 
+    // ------------- TESTING NEW ROLL -------------
+    const speed = -1;
+    let angle = 0;
+    let rolling = true;
+    const pivot = new THREE.Object3D();
+
+    const startRoll = () => {
+      pivot.position.copy(cube.position);
+      pivot.position.y += cubeSize / 2;
+      pivot.position.z -= cubeSize / 2;
+
+      scene.add(pivot);
+      pivot.add(cube);
+    };
+
+    startRoll();
+
     const animate = () => {
-      cube.translateY(0.1);
-      // cube.rotateX(-0.02);
+      if (rolling) {
+        pivot.rotation.x = degToRad(angle);
+        angle += speed;
+
+        if (angle <= -90) {
+          rolling = false;
+
+          pivot.updateMatrixWorld();
+          cube.applyMatrix4(pivot.matrixWorld);
+
+          scene.add(cube);
+          pivot.clear();
+        }
+      }
 
       renderer.render(scene, camera);
     };
