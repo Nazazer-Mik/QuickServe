@@ -1,11 +1,9 @@
+import { degToRad } from "@/utils";
 import React from "react";
 import * as THREE from "three";
+import { RollingCube } from "./RollingCube";
 
 const FOV = 75;
-
-function degToRad(deg: number) {
-  return (deg * Math.PI) / 180;
-}
 
 export default function ParticlesBackground() {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
@@ -40,15 +38,6 @@ export default function ParticlesBackground() {
 
     renderer.shadowMap.enabled = true;
 
-    // ------ Cube ------
-    const cubeSize = 2;
-    const geometry = new THREE.BoxGeometry(cubeSize, cubeSize, cubeSize);
-    const material = new THREE.MeshPhongMaterial({ color: "#ffcc00" });
-    const cube = new THREE.Mesh(geometry, material);
-    cube.position.z = 2;
-    cube.receiveShadow = true;
-    cube.castShadow = true;
-
     // ------ Plane ------
     const planeWidth =
       2 * 2 * DISTANCE_TO_PLANE * Math.tan((37.5 * Math.PI) / 180);
@@ -80,38 +69,12 @@ export default function ParticlesBackground() {
     containerRef.current.innerHTML = "";
     containerRef.current.appendChild(renderer.domElement);
 
-    // ------------- TESTING NEW ROLL -------------
-    const speed = -1;
-    let angle = 0;
-    let rolling = true;
-    const pivot = new THREE.Object3D();
+    // ------ Cube ------
 
-    const startRoll = () => {
-      pivot.position.copy(cube.position);
-      pivot.position.y += cubeSize / 2;
-      pivot.position.z -= cubeSize / 2;
-
-      scene.add(pivot);
-      pivot.add(cube);
-    };
-
-    startRoll();
+    const cube = new RollingCube(scene);
 
     const animate = () => {
-      if (rolling) {
-        pivot.rotation.x = degToRad(angle);
-        angle += speed;
-
-        if (angle <= -90) {
-          rolling = false;
-
-          pivot.updateMatrixWorld();
-          cube.applyMatrix4(pivot.matrixWorld);
-
-          scene.add(cube);
-          pivot.clear();
-        }
-      }
+      cube.move();
 
       renderer.render(scene, camera);
     };

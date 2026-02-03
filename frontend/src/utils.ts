@@ -30,3 +30,7 @@ export function downloadFile(blob: Blob, filename: string) {
   a.remove();
   window.URL.revokeObjectURL(url);
 }
+
+export function degToRad(deg: number) {
+  return (deg * Math.PI) / 180;
+}
