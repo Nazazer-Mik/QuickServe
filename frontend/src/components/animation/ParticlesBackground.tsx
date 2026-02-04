@@ -1,9 +1,9 @@
-import { degToRad } from "@/utils";
 import React from "react";
 import * as THREE from "three";
 import { RollingCube } from "./RollingCube";
 
 const FOV = 75;
+const TOTAL_CUBES = 15;
 
 export default function ParticlesBackground() {
   const containerRef = React.useRef<HTMLDivElement | null>(null);
@@ -69,12 +69,25 @@ export default function ParticlesBackground() {
     containerRef.current.innerHTML = "";
     containerRef.current.appendChild(renderer.domElement);
 
-    // ------ Cube ------
+    // ------ Cubes ------
+    const cubes: RollingCube[] = [];
 
-    const cube = new RollingCube(scene);
+    const intervalId = setInterval(createCubes, 2000);
+    function createCubes() {
+      if (cubes.length < TOTAL_CUBES) {
+        cubes.push(
+          new RollingCube(scene, {
+            width: planeWidth,
+            height: planeHeight,
+          }),
+        );
+      } else {
+        clearInterval(intervalId);
+      }
+    }
 
     const animate = () => {
-      cube.move();
+      cubes.forEach((c) => c.move());
 
       renderer.render(scene, camera);
     };
@@ -89,7 +102,7 @@ export default function ParticlesBackground() {
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 w-screen h-screen z-1"
+      className="absolute inset-0 w-screen h-screen -z-1"
     />
   );
 }
