@@ -48,7 +48,7 @@ export default function ParticlesBackground() {
     plane.receiveShadow = true;
 
     // ------ Light ------
-    const light = new THREE.DirectionalLight("white", 3);
+    const light = new THREE.DirectionalLight("white", 3.5);
     light.position.set(5, 5, DISTANCE_TO_PLANE / 3);
     light.castShadow = true;
 
@@ -137,7 +137,7 @@ export default function ParticlesBackground() {
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 w-screen h-screen z-1"
+      className="absolute inset-0 w-screen h-screen -z-1"
     />
   );
 }

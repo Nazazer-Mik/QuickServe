@@ -7,6 +7,7 @@ import { BasicService } from './basic.service';
 import Game from '@/interfaces/games.interface';
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import { Response } from 'express';
+import { WSException } from '@/exceptions/wsException';
 
 interface SessionsShort extends Game {
   title: string;
