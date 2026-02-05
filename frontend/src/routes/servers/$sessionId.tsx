@@ -12,6 +12,7 @@ import type {
   SessionDataWithTimes,
   SessionStatus,
 } from "@/interfaces/servers.interface";
+import type { SessionLog } from "@/interfaces/session-logs.interface";
 import { ServerTime } from "@/services/server-time.service";
 import useHistoryStore from "@/store/historyStore";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -22,6 +23,7 @@ interface UpdatableStats {
   players: number;
   status: SessionStatus;
   saved: boolean;
+  logs: SessionLog[];
 }
 
 async function getGeneralInfo(
@@ -29,6 +31,10 @@ async function getGeneralInfo(
 ): Promise<SessionDataWithTimes & UpdatableStats> {
   const { data } = await $api.get(`/sessions/static/${sessionId}`);
   return data;
+}
+
+function formatLogs(logs: SessionLog[]) {
+  return logs.length ? logs.map((l) => "$> " + l.message).join("\n") : "$> ";
 }
 
 export const Route = createFileRoute("/servers/$sessionId")({
@@ -64,6 +70,7 @@ function RouteComponent() {
     players: generalInfo.players,
     status: generalInfo.status,
     saved: generalInfo.saved,
+    logs: generalInfo.logs,
   });
 
   const connectSSE = () => {
@@ -77,7 +84,7 @@ function RouteComponent() {
     }
 
     esHandle.current.onmessage = (ev) => {
-      setStats(JSON.parse(ev.data));
+      setStats((prev) => ({ ...JSON.parse(ev.data), logs: prev.logs }));
     };
 
     esHandle.current.onerror = (ev) => {
@@ -162,7 +169,7 @@ function RouteComponent() {
                     <Textarea
                       className={`bg-main-black border-main-white border-4 text-main-yellow font-[Source_Code_Pro] 
                     resize-none text-sm shadow-[5px_5px_1px_rgba(0_0_0_/_1)] w-full h-full`}
-                      value={"$> console.log('text'); \n$> text"}
+                      value={formatLogs(stats.logs)}
                       disabled
                     />
                   </Animate>

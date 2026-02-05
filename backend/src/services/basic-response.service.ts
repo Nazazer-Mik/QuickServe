@@ -57,6 +57,6 @@ export class BasicResponseService {
   public static async addLog(sessionId: string, compositeMsg: string) {
     this.checkIdFormat(sessionId);
 
-    SessionLogs.create(sessionId, 'info', compositeMsg);
+    await SessionLogs.create(sessionId, 'info', compositeMsg);
   }
 }

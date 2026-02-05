@@ -8,6 +8,7 @@ import Game from '@/interfaces/games.interface';
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import { Response } from 'express';
 import { WSException } from '@/exceptions/wsException';
+import { SessionLogs } from './session-logs.service';
 
 interface SessionsShort extends Game {
   title: string;
@@ -72,7 +73,9 @@ export class SessionsService {
       throw new HttpException(403, 'Insufficient permissions to access data.');
     }
 
-    return { ...rows[0], admin_id_fk: undefined };
+    const logs = await SessionLogs.getAll(sessionID);
+
+    return { ...rows[0], logs, admin_id_fk: undefined };
   }
 
   public async getSessionStreaming(req: RequestWithUser, res: Response, sessionID: string): Promise<void> {
