@@ -7,7 +7,8 @@ export default function VersionButton(props: {
 }) {
   return (
     <Button className="bg-main-white" onClick={props.onClick}>
-      V{props.children}
+      {props.children === "latest" ? "" : "v"}
+      {props.children}
     </Button>
   );
 }
