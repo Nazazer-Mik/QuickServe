@@ -80,7 +80,7 @@ class SocketReceiver {
   }
 
   private static async processLogPacket(packet: WSLogPacket) {
-    //
+    await BasicResponseService.addLog(packet.sessionId, packet.log);
   }
 }
 

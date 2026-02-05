@@ -2,6 +2,7 @@ import { WSException } from '@/exceptions/wsException';
 import pg from '@database';
 import { isUUID } from 'class-validator';
 import { rm } from 'fs/promises';
+import { SessionLogs } from './session-logs.service';
 
 export class BasicResponseService {
   private static checkIdFormat(id: string) {
@@ -51,5 +52,11 @@ export class BasicResponseService {
 
     // Removing general session record and backup records (CASCADE)
     await pg.query('DELETE FROM sessions WHERE id = $1;', [sessionId]);
+  }
+
+  public static async addLog(sessionId: string, compositeMsg: string) {
+    this.checkIdFormat(sessionId);
+
+    SessionLogs.create(sessionId, 'info', compositeMsg);
   }
 }

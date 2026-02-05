@@ -61,6 +61,14 @@ CREATE TABLE "saves"(
     "created_time" TIMESTAMPTZ DEFAULT NOW()
 );
 
+CREATE TABLE "logs" (
+    "id" BIGSERIAL PRIMARY KEY,
+    "session_id_fk" UUID NOT NULL REFERENCES sessions("id") ON DELETE CASCADE,
+    "level" VARCHAR(255) NOT NULL,
+    "message" TEXT NOT NULL,
+    "created_time" TIMESTAMPTZ DEFAULT NOW()
+);
+
 -- Filling up with games --
 INSERT INTO games(name, max_players) VALUES('Minecraft', 25);
 INSERT INTO games(name, max_players) VALUES('Factorio', 12);
