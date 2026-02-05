@@ -70,24 +70,59 @@ export default function ParticlesBackground() {
     containerRef.current.appendChild(renderer.domElement);
 
     // ------ Cubes ------
+    const loader = new THREE.TextureLoader();
+
+    function loadColorTexture(path: string) {
+      const texture = loader.load(path);
+      texture.colorSpace = THREE.SRGBColorSpace;
+      return texture;
+    }
+
+    const side = new THREE.MeshBasicMaterial({
+      map: loadColorTexture("../../src/assets/block/side.png"),
+    });
+    const materials = [
+      side,
+      side,
+      new THREE.MeshBasicMaterial({
+        map: loadColorTexture("../../src/assets/block/top.png"),
+      }),
+      new THREE.MeshBasicMaterial({
+        map: loadColorTexture("../../src/assets/block/bottom.png"),
+      }),
+      side,
+      side,
+    ];
+
     const cubes: RollingCube[] = [];
 
     const intervalId = setInterval(createCubes, 2000);
     function createCubes() {
       if (cubes.length < TOTAL_CUBES) {
         cubes.push(
-          new RollingCube(scene, {
-            width: planeWidth,
-            height: planeHeight,
-          }),
+          new RollingCube(
+            scene,
+            {
+              width: planeWidth,
+              height: planeHeight,
+            },
+            materials,
+          ),
         );
       } else {
         clearInterval(intervalId);
       }
     }
 
+    // ------ Animation speed control ------
+    const clock = new THREE.Clock();
+
     const animate = () => {
-      cubes.forEach((c) => c.move());
+      const delta = clock.getDelta();
+
+      cubes.forEach((c) => {
+        c.move(delta);
+      });
 
       renderer.render(scene, camera);
     };
@@ -102,7 +137,7 @@ export default function ParticlesBackground() {
   return (
     <div
       ref={containerRef}
-      className="absolute inset-0 w-screen h-screen -z-1"
+      className="absolute inset-0 w-screen h-screen z-1"
     />
   );
 }

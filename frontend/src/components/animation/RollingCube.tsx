@@ -1,4 +1,3 @@
-import { degToRad } from "@/utils";
 import * as THREE from "three";
 
 // Angles for turning the cube
@@ -6,7 +5,7 @@ const START_ANGLE = 90;
 const FINISH_ANGLE = 0;
 
 // Speed of turning the cube
-const SPEED = 4;
+const SPEED = 250;
 
 // Max threshold of spawning cube beyond the map
 const SPAWN_OFFSET = 8;
@@ -28,7 +27,7 @@ export class RollingCube {
 
   private pivot: THREE.Object3D;
   private geometry: THREE.BoxGeometry;
-  private material: THREE.MeshPhongMaterial;
+  //   private material: THREE.MeshPhongMaterial;
   private cube: THREE.Mesh;
 
   private scene: THREE.Scene;
@@ -42,12 +41,17 @@ export class RollingCube {
   private rotationAxis: keyof EulerAxis = "x";
   private pivotAxis: keyof EulerAxis = "y";
 
-  constructor(scene: THREE.Scene, mapSize: IMapSize) {
+  constructor(
+    scene: THREE.Scene,
+    mapSize: IMapSize,
+    materials: THREE.MeshBasicMaterial[],
+  ) {
     this.pivot = new THREE.Object3D();
 
     this.geometry = new THREE.BoxGeometry(this.size, this.size, this.size);
-    this.material = new THREE.MeshPhongMaterial({ color: "#ffcc00" });
-    this.cube = new THREE.Mesh(this.geometry, this.material);
+    // this.material = new THREE.MeshPhongMaterial({ map: texture });
+    // this.material = new THREE.MeshPhongMaterial({ color: "#ffcc00" });
+    this.cube = new THREE.Mesh(this.geometry, materials);
 
     this.cube.position.z = 1 - 0.001;
     this.cube.receiveShadow = true;
@@ -96,6 +100,7 @@ export class RollingCube {
         this.pivotAxis = "x";
         this.speedSign = -1;
         this.directionSign = 1;
+        this.cube.rotation.z = Math.PI / 2;
         break;
       case "right":
         this.cube.position.x =
@@ -108,6 +113,7 @@ export class RollingCube {
         this.pivotAxis = "x";
         this.speedSign = 1;
         this.directionSign = 1;
+        this.cube.rotation.z = Math.PI / 2;
         break;
       case "up":
         this.cube.position.y =
@@ -122,6 +128,7 @@ export class RollingCube {
         this.pivotAxis = "y";
         this.speedSign = -1;
         this.directionSign = -1;
+        this.cube.rotation.z = 0;
         break;
       case "down":
         this.cube.position.y =
@@ -134,13 +141,16 @@ export class RollingCube {
         this.pivotAxis = "y";
         this.speedSign = 1;
         this.directionSign = -1;
+        this.cube.rotation.z = 0;
         break;
     }
   }
 
   startRoll() {
     this.angle = this.getStartAngle();
-    this.pivot.rotation[this.rotationAxis] = degToRad(this.angle);
+    this.pivot.rotation[this.rotationAxis] = THREE.MathUtils.degToRad(
+      this.angle,
+    );
 
     this.pivot.position.copy(this.cube.position);
     this.pivot.position[this.pivotAxis] +=
@@ -172,14 +182,25 @@ export class RollingCube {
     }
   }
 
-  move() {
-    this.pivot.rotation[this.rotationAxis] = degToRad(this.angle);
-    this.angle += this.speedSign * SPEED;
+  move(delta: number) {
+    this.pivot.rotation[this.rotationAxis] = THREE.MathUtils.degToRad(
+      this.angle,
+    );
+    this.angle += this.speedSign * SPEED * delta;
 
     if (this.speedSign * -1 * this.angle <= this.getFinishAngle()) {
-      this.pivot.rotation[this.rotationAxis] = degToRad(this.getFinishAngle());
+      this.pivot.rotation[this.rotationAxis] = THREE.MathUtils.degToRad(
+        this.getFinishAngle(),
+      );
       this.resetRoll();
       this.startRoll();
     }
+  }
+
+  getPosition() {
+    return {
+      x: this.pivot.position.x,
+      y: this.pivot.position.y,
+    };
   }
 }
