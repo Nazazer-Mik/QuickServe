@@ -73,7 +73,8 @@ class SocketReceiver {
         await BasicResponseService.crashSession(packet.sessionId);
         break;
       case 'STOPPED':
-        break; // logic of just stopping OR deletion
+        await BasicResponseService.stopSession(packet.sessionId);
+        break;
       default:
         throw new WSException('INCOMING', `No handler defined for message action type: ${packet.message}`);
     }

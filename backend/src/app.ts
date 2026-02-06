@@ -55,9 +55,9 @@ export class App {
         console.log('Disconnected from Basic!');
       });
 
-      this.ws.on('message', async (data: string) => {
+      this.ws.on('message', async (data: Buffer) => {
         try {
-          await SocketReceiver.findRoute(data);
+          await SocketReceiver.findRoute(data.toString());
         } catch (e) {
           console.log(e);
         }
