@@ -9,6 +9,7 @@ import { RequestWithUser } from '@/interfaces/auth.interface';
 import { Response } from 'express';
 import { WSException } from '@/exceptions/wsException';
 import { SessionLogs } from './session-logs.service';
+import { SessionLog } from '@/interfaces/session-logs.interface';
 
 interface SessionsShort extends Game {
   title: string;
@@ -97,6 +98,34 @@ export class SessionsService {
       const { rows: logs } = await pg.query(`SELECT * FROM logs WHERE session_id_fk = $1;`, [sessionID]);
 
       return { ...rows[0], logs, admin_id_fk: undefined };
+    };
+
+    const intervalId = setInterval(async () => {
+      const stats = await getStats();
+      res.write(`data: ${JSON.stringify(stats)}\n\n`);
+    }, 1000);
+
+    req.on('close', () => {
+      clearInterval(intervalId);
+      res.end();
+    });
+  }
+
+  public async getGeneralDataStreaming(userId: number, req: RequestWithUser, res: Response): Promise<void> {
+    const getStats = async () => {
+      const { rows } = await pg.query(
+        `
+      SELECT
+        SUM(players) AS players, 
+        COUNT(*) FILTER (WHERE status = 'online') AS servers_online, 
+        COUNT(*) AS total_sessions
+      FROM sessions
+      WHERE admin_id_fk = $1;
+      `,
+        [userId],
+      );
+
+      return { players: rows[0].players, serversOnline: rows[0].servers_online, totalServers: rows[0].total_sessions };
     };
 
     const intervalId = setInterval(async () => {

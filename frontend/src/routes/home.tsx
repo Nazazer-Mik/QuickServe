@@ -9,8 +9,25 @@ import HeaderSpacer from "@/components/structural/HeaderSpacer";
 import type { HomeActivity } from "@/interfaces/activity.interface";
 import useHistoryStore from "@/store/historyStore";
 import { createFileRoute } from "@tanstack/react-router";
+import $api from "@/http/axios-client";
+import type { ServersShort } from "@/interfaces/servers.interface";
+import React from "react";
+import useSseStreaming from "@/hooks/useSseStreaming";
+
+async function getGeneralStats() {
+  const sessions = (await $api.get("/sessions")).data as ServersShort[];
+
+  const playersOnline = sessions
+    .map((s) => s.players)
+    .reduce((prev, curr) => prev + curr, 0);
+  const serversOnline = sessions.filter((s) => s.status === "online").length;
+  const totalServers = sessions.length;
+
+  return { players: playersOnline, serversOnline, totalServers };
+}
 
 export const Route = createFileRoute("/home")({
+  loader: getGeneralStats,
   component: RouteComponent,
 });
 
@@ -20,6 +37,13 @@ const MAX_DELAY = INITIAL_DELAY + 5 * DELAY_STEP;
 
 function RouteComponent() {
   const { previous: prevPage } = useHistoryStore();
+
+  const statsOnload = Route.useLoaderData();
+  const [stats, setStats] = React.useState(statsOnload);
+  const onSseUpdate = (data: string) => {
+    setStats(() => ({ ...JSON.parse(data) }));
+  };
+  useSseStreaming("/general-data/streaming", onSseUpdate);
 
   // --------- Template Data ---------
   const chartData = [
@@ -102,8 +126,11 @@ function RouteComponent() {
                 showBlocks
               >
                 <div className="flex flex-col justify-between gap-8">
-                  <InfoBlock value={"8/12"} subtitle="Servers Online" />
-                  <InfoBlock value={"5"} subtitle="Total Players" />
+                  <InfoBlock
+                    value={`${stats.serversOnline}/${stats.totalServers}`}
+                    subtitle="Servers Online"
+                  />
+                  <InfoBlock value={stats.players} subtitle="Total Players" />
                 </div>
               </Animate>
             </div>

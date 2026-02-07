@@ -7,6 +7,7 @@ import PlayerCounter from "@/components/servers/id/PlayerCounter";
 import StatsCard from "@/components/servers/id/StatsCard";
 import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
+import useSseStreaming from "@/hooks/useSseStreaming";
 import $api from "@/http/axios-client";
 import type {
   SessionDataWithTimes,
@@ -34,7 +35,14 @@ async function getGeneralInfo(
 }
 
 function formatLogs(logs: SessionLog[]) {
-  return logs.length ? logs.map((l) => "$> " + l.message).join("\n") : "$> ";
+  return logs.length
+    ? logs
+        .map(
+          (l) =>
+            `$> [${new Date(l.created_time).toTimeString().slice(0, 5)}] ${l.message}`,
+        )
+        .join("\n")
+    : "$> ";
 }
 
 export const Route = createFileRoute("/servers/$sessionId")({
@@ -65,46 +73,16 @@ function RouteComponent() {
   };
 
   // -------- SSE Part --------
-  const esHandle = React.useRef<null | EventSource>(null);
   const [stats, setStats] = React.useState<UpdatableStats>({
     players: generalInfo.players,
     status: generalInfo.status,
     saved: generalInfo.saved,
     logs: generalInfo.logs,
   });
-
-  const connectSSE = () => {
-    if (!esHandle.current) {
-      esHandle.current = new EventSource(
-        import.meta.env.VITE_ENDPOINT_ADDRESS +
-          "/sessions/streaming/" +
-          sessionId,
-        { withCredentials: true },
-      );
-    }
-
-    esHandle.current.onmessage = (ev) => {
-      setStats((prev) => ({ ...JSON.parse(ev.data) }));
-    };
-
-    esHandle.current.onerror = (ev) => {
-      console.log("SSE ERROR!");
-      console.log(ev);
-    };
+  const onSseUpdate = (data: string) => {
+    setStats(() => ({ ...JSON.parse(data) }));
   };
-
-  const disconnectSSE = () => {
-    if (esHandle.current) {
-      esHandle.current.close();
-      esHandle.current = null;
-    }
-  };
-
-  React.useEffect(() => {
-    connectSSE();
-
-    return disconnectSSE;
-  }, []);
+  useSseStreaming(`/sessions/streaming/${sessionId}`, onSseUpdate);
 
   return (
     <motion.div

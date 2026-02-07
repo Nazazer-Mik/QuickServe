@@ -47,6 +47,18 @@ export class SessionsController {
     }
   };
 
+  public getGeneralDataStreaming = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+
+      await this.sessions.getGeneralDataStreaming(req.user.id, req, res);
+    } catch (e) {
+      next(e);
+    }
+  };
+
   public processAction = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const socket = app.getSocket();
