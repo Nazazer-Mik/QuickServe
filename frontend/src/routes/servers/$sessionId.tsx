@@ -84,7 +84,7 @@ function RouteComponent() {
     }
 
     esHandle.current.onmessage = (ev) => {
-      setStats((prev) => ({ ...JSON.parse(ev.data), logs: prev.logs }));
+      setStats((prev) => ({ ...JSON.parse(ev.data) }));
     };
 
     esHandle.current.onerror = (ev) => {

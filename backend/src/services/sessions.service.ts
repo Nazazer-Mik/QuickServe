@@ -94,7 +94,9 @@ export class SessionsService {
         [sessionID],
       );
 
-      return { ...rows[0], admin_id_fk: undefined };
+      const { rows: logs } = await pg.query(`SELECT * FROM logs WHERE session_id_fk = $1;`, [sessionID]);
+
+      return { ...rows[0], logs, admin_id_fk: undefined };
     };
 
     const intervalId = setInterval(async () => {
