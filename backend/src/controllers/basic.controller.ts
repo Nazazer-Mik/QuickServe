@@ -2,15 +2,15 @@ import { WSException } from '@/exceptions/wsException';
 import { BasicResponseService } from '@/services/basic-response.service';
 
 interface WSLogPacket {
-  type: 'LOG';
-  sessionId: string;
-  log: string;
+  type: 'Log';
+  sessionID: string;
+  body: string;
 }
 
 type WSMessageAction = 'STARTED' | 'STOPPED' | 'CRASHED';
 interface WSMessagePacket {
-  type: 'MESSAGE';
-  sessionId: string;
+  type: 'Message';
+  sessionID: string;
   message: WSMessageAction;
 }
 
@@ -21,15 +21,15 @@ function isWSPacket(value: unknown): value is WSPacket {
 
   const v = value as any;
 
-  if (typeof v.type !== 'string' || typeof v.sessionId !== 'string') {
+  if (typeof v.type !== 'string' || typeof v.sessionID !== 'string') {
     return false;
   }
 
-  switch (v) {
-    case 'MESSAGE':
+  switch (v.type) {
+    case 'Message':
       return typeof v.message === 'string';
-    case 'LOG':
-      return typeof v.log === 'string';
+    case 'Log':
+      return typeof v.body === 'string';
     default:
       return false;
   }
@@ -55,10 +55,10 @@ class SocketReceiver {
     }
 
     switch (parsed.type) {
-      case 'MESSAGE':
+      case 'Message':
         await this.processMessagePacket(parsed);
         break;
-      case 'LOG':
+      case 'Log':
         await this.processLogPacket(parsed);
         break;
     }
@@ -67,13 +67,13 @@ class SocketReceiver {
   private static async processMessagePacket(packet: WSMessagePacket) {
     switch (packet.message) {
       case 'STARTED':
-        await BasicResponseService.startSession(packet.sessionId);
+        await BasicResponseService.startSession(packet.sessionID);
         break;
       case 'CRASHED':
-        await BasicResponseService.crashSession(packet.sessionId);
+        await BasicResponseService.crashSession(packet.sessionID);
         break;
       case 'STOPPED':
-        await BasicResponseService.stopSession(packet.sessionId);
+        await BasicResponseService.stopSession(packet.sessionID);
         break;
       default:
         throw new WSException('INCOMING', `No handler defined for message action type: ${packet.message}`);
@@ -81,7 +81,7 @@ class SocketReceiver {
   }
 
   private static async processLogPacket(packet: WSLogPacket) {
-    await BasicResponseService.addLog(packet.sessionId, packet.log);
+    await BasicResponseService.addLog(packet.sessionID, packet.body);
   }
 }
 

@@ -57,6 +57,9 @@ export class BasicResponseService {
   public static async addLog(sessionId: string, compositeMsg: string) {
     this.checkIdFormat(sessionId);
 
-    await SessionLogs.create(sessionId, 'info', compositeMsg);
+    // Removing \n from messages, as send by basic
+    const cleanMsg = compositeMsg.replace('\n', '');
+
+    await SessionLogs.create(sessionId, 'info', cleanMsg);
   }
 }

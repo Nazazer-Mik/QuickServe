@@ -146,7 +146,8 @@ function RouteComponent() {
                   >
                     <Textarea
                       className={`bg-main-black border-main-white border-4 text-main-yellow font-[Source_Code_Pro] 
-                    resize-none text-sm shadow-[5px_5px_1px_rgba(0_0_0_/_1)] w-full h-full`}
+                    resize-none text-sm shadow-[5px_5px_1px_rgba(0_0_0_/_1)] w-full h-full scroll-smooth 
+                    overflow-x-hidden overflow-y-auto [scrollbar-color:#ffcc00_#000000] [scrollbar-width:thin] [overflow-anchor:none]`}
                       value={formatLogs(stats.logs)}
                       disabled
                     />
