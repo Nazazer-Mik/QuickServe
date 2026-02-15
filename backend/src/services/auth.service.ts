@@ -1,9 +1,11 @@
 import { hash, compare } from 'bcrypt';
 import { Service } from 'typedi';
-import pg from '@database';
 import { HttpException } from '@exceptions/httpException';
 import { User } from '@interfaces/users.interface';
 import TokenService from './token.service';
+import db from '@/database/init';
+import { users } from '@/database/schema';
+import { eq, exists } from 'drizzle-orm';
 
 const createCookie = (token: string, maxAge: number): string => {
   return `Authorization=${token}; HttpOnly; Max-Age=${maxAge};`;
@@ -24,58 +26,24 @@ export class AuthService {
     const { username, email, password } = userData;
 
     // Check email is free for allocation
-    const { rows: findUser } = await pg.query(
-      `
-    SELECT EXISTS(
-      SELECT
-        "email"
-      FROM
-        users
-      WHERE
-        "email" = $1
-    )`,
-      [email],
-    );
-    if (findUser[0].exists) throw new HttpException(409, `This email ${userData.email} already exists`);
+    const res = await db.select({ exists: exists(db.select().from(users).where(eq(users.email, email))) });
+    if (res[0]?.exists) throw new HttpException(409, `This email ${userData.email} already exists`);
 
     // Paste data into DB
     const hashedPassword = await hash(password, 10);
-    await pg.query(
-      `
-      INSERT INTO
-        users(
-          "username",
-          "email",
-          "password"
-        )
-      VALUES ($1, $2, $3)
-      `,
-      [username, email, hashedPassword],
-    );
+    await db.insert(users).values({ username, email, password: hashedPassword });
   }
 
   public async login(userData: User): Promise<{ cookie: string; loginData: User & { accessToken: string } }> {
     const { email, password } = userData;
 
-    const { rows, rowCount } = await pg.query(
-      `
-      SELECT
-        "email",
-        "username",
-        "password"
-      FROM
-        users
-      WHERE
-        "email" = $1
-    `,
-      [email],
-    );
-    if (!rowCount) throw new HttpException(409, `This email ${email} was not found`);
+    const user = await db.query.users.findFirst({ columns: { email: true, username: true, password: true }, where: eq(users.email, email) });
+    if (!user) throw new HttpException(409, `This email ${email} was not found`);
 
-    const isPasswordMatching: boolean = await compare(password, rows[0].password);
+    const isPasswordMatching: boolean = await compare(password, user.password);
     if (!isPasswordMatching) throw new HttpException(409, 'Incorrect password ');
 
-    const { username } = rows[0];
+    const { username } = user;
 
     // Generating JWT tokens
     const { tokens, cookie } = await this.prepareJWT({ username, email });
@@ -91,13 +59,13 @@ export class AuthService {
   public async refresh(refreshToken: string): Promise<{ cookie: string; loginData: User & { accessToken: string } }> {
     const payload = await TokenService.validateRefreshToken(refreshToken);
 
-    const { rows, rowCount } = await pg.query('SELECT email, username FROM users WHERE email = $1;', [payload.email]);
+    const user = await db.query.users.findFirst({ columns: { email: true, username: true }, where: eq(users.email, payload.email) });
 
-    if (!payload || !rowCount) {
+    if (!payload || !user) {
       throw new HttpException(401, 'Incorrect refresh token!');
     }
 
-    const { username, email } = rows[0] as User;
+    const { username, email } = user;
     const { tokens: newTokens, cookie } = await this.prepareJWT({ username, email });
 
     return { cookie, loginData: { username, email, accessToken: newTokens.accessToken } };

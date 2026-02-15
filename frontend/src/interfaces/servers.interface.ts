@@ -20,12 +20,12 @@ export interface SessionData {
   game: string;
   version: string;
   title: string;
-  max_players?: number;
+  maxPlayers?: number;
 }
 
 export interface SessionDataWithTimes extends SessionData {
   uptime: number;
-  created_time: string;
+  createdTime: string;
 }
 
 export type SessionStatusNegative = "stopped" | "stopping" | "crashed";

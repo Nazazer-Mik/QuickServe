@@ -1,8 +1,10 @@
 import { WSException } from '@/exceptions/wsException';
-import pg from '@database';
 import { isUUID } from 'class-validator';
 import { rm } from 'fs/promises';
 import { SessionLogs } from './session-logs.service';
+import db from '@/database/init';
+import { saves, sessions } from '@/database/schema';
+import { eq } from 'drizzle-orm';
 
 export class BasicResponseService {
   private static checkIdFormat(id: string) {
@@ -11,8 +13,8 @@ export class BasicResponseService {
     }
   }
 
-  private static checkIdExists(id: string, rowCount: number, action: string) {
-    if (rowCount === 0) {
+  private static checkIdExists(id: string, returnedId: string | null, action: string) {
+    if (!returnedId) {
       throw new WSException('INCOMING', `Invalid session ID for ${action} server: ${id}`);
     }
   }
@@ -20,38 +22,42 @@ export class BasicResponseService {
   public static async startSession(sessionId: string) {
     this.checkIdFormat(sessionId);
 
-    const { rowCount } = await pg.query("UPDATE sessions SET status = 'online' WHERE id = $1 RETURNING id;", [sessionId]);
-    this.checkIdExists(sessionId, rowCount, 'starting');
+    const [{ id }] = await db.update(sessions).set({ status: 'online' }).where(eq(sessions.id, sessionId)).returning({ id: sessions.id });
+    this.checkIdExists(sessionId, id, 'starting');
   }
 
   public static async crashSession(sessionId: string) {
     this.checkIdFormat(sessionId);
 
-    const { rowCount } = await pg.query("UPDATE sessions SET status = 'crashed' WHERE id = $1 RETURNING id;", [sessionId]);
-    this.checkIdExists(sessionId, rowCount, 'crashing');
+    const [{ id }] = await db.update(sessions).set({ status: 'crashed' }).where(eq(sessions.id, sessionId)).returning({ id: sessions.id });
+    this.checkIdExists(sessionId, id, 'crashing');
   }
 
   public static async stopSession(sessionId: string) {
     this.checkIdFormat(sessionId);
 
-    const { rows: record, rowCount } = await pg.query("UPDATE sessions SET status = 'stopped' WHERE id = $1 RETURNING to_be_deleted;", [sessionId]);
-    this.checkIdExists(sessionId, rowCount, 'stopping');
+    const [{ id, toBeDeleted }] = await db
+      .update(sessions)
+      .set({ status: 'stopped' })
+      .where(eq(sessions.id, sessionId))
+      .returning({ id: sessions.id, toBeDeleted: sessions.toBeDeleted });
+    this.checkIdExists(sessionId, id, 'stopping');
 
-    if (record[0].to_be_deleted === false) {
+    if (toBeDeleted === false) {
       return;
     }
 
     // --- Proceeding if session needs to be deleted ---
     // Deleting backups from drive
-    const { rows: backups } = await pg.query(`SELECT filepath AS dir FROM saves WHERE session_id_fk = $1 GROUP BY dir;`, [sessionId]);
-    const backupDir = backups[0].dir;
+    const [backups] = await db.select({ filepath: saves.filepath }).from(saves).where(eq(saves.sessionId, sessionId)).groupBy(saves.filepath);
+    const backupDir = backups[0].filepath;
 
     if (backupDir) {
       await rm(backupDir, { recursive: true, force: true });
     }
 
     // Removing general session record and backup records (CASCADE)
-    await pg.query('DELETE FROM sessions WHERE id = $1;', [sessionId]);
+    await db.delete(sessions).where(eq(sessions.id, sessionId));
   }
 
   public static async addLog(sessionId: string, compositeMsg: string) {

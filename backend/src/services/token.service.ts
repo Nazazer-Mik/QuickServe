@@ -1,8 +1,10 @@
 import { JWT_ACCESS_KEY, JWT_REFRESH_KEY } from '@/config';
 import { User } from '@/interfaces/users.interface';
 import jwt from 'jsonwebtoken';
-import pg from '@database';
 import { Tokens } from '@/interfaces/tokens.interface';
+import db from '@/database/init';
+import { users } from '@/database/schema';
+import { eq } from 'drizzle-orm';
 
 class TokenService {
   static generateTokens(payload: User): Tokens {
@@ -18,11 +20,11 @@ class TokenService {
   }
 
   static async saveToken(email: string, refreshToken: string) {
-    await pg.query('UPDATE users SET refresh_token=$1 WHERE email=$2;', [refreshToken, email]);
+    await db.update(users).set({ refreshToken }).where(eq(users.email, email));
   }
 
   static async removeToken(email: string) {
-    await pg.query('UPDATE users SET "refresh_token" = null WHERE "email" = $1', [email]);
+    await db.update(users).set({ refreshToken: null }).where(eq(users.email, email));
   }
 
   static async validateAccessToken(token: string): Promise<User | null> {

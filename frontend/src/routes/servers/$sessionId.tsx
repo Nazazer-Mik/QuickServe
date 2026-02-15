@@ -39,7 +39,7 @@ function formatLogs(logs: SessionLog[]) {
     ? logs
         .map(
           (l) =>
-            `$> [${new Date(l.created_time).toTimeString().slice(0, 5)}] ${l.message}`,
+            `$> [${new Date(l.createdTime).toTimeString().slice(0, 5)}] ${l.message}`,
         )
         .join("\n")
     : "$> ";
@@ -206,7 +206,7 @@ function RouteComponent() {
                           className="p-4 py-8 text-center text-3xl"
                         >
                           {ServerTime.convertDateToShort(
-                            new Date(generalInfo.created_time),
+                            new Date(generalInfo.createdTime),
                           )}
                         </Text>
                       </StatsCard>
@@ -227,7 +227,7 @@ function RouteComponent() {
               >
                 <PlayerCounter
                   players={stats.players}
-                  maxPlayers={generalInfo.max_players!}
+                  maxPlayers={generalInfo.maxPlayers!}
                   active={true}
                 />
               </Animate>

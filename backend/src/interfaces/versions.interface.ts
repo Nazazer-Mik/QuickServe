@@ -1,6 +1,6 @@
 interface Version {
   id?: number;
-  game_id_fk: number;
+  gameId: number;
   version: string;
 }
 

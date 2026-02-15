@@ -13,9 +13,9 @@ export class SessionsController {
 
   public getSessions = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const servers = await this.sessions.getSessions(req.user.id);
+      const sessions = await this.sessions.getSessions(req.user.id);
 
-      res.status(200).json(servers);
+      res.status(200).json(sessions);
     } catch (e) {
       next(e);
     }

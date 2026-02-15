@@ -1,15 +1,20 @@
+import db from '@/database/init';
+import { logs } from '@/database/schema';
 import { SessionLog } from '@/interfaces/session-logs.interface';
-import pg from '@database';
+import { asc, eq } from 'drizzle-orm';
 
 export class SessionLogs {
   public static async create(sessionId: string, level: string, message: string) {
-    await pg.query('INSERT INTO logs(session_id_fk, level, message) VALUES($1, $2, $3);', [sessionId, level, message]);
+    await db.insert(logs).values({ sessionId, level, message });
   }
 
-  public static async getAll(sessionId: string): Promise<Omit<SessionLog, 'session_id_fk'>[]> {
-    const { rows } = await pg.query('SELECT id, level, message, created_time FROM logs WHERE session_id_fk = $1 ORDER BY created_time ASC;', [
-      sessionId,
-    ]);
-    return rows;
+  public static async getAll(sessionId: string): Promise<Omit<SessionLog, 'sessionId'>[]> {
+    const res = await db
+      .select({ id: logs.id, level: logs.level, message: logs.message, createdTime: logs.createdTime })
+      .from(logs)
+      .where(eq(logs.sessionId, sessionId))
+      .orderBy(asc(logs.createdTime));
+
+    return res;
   }
 }
