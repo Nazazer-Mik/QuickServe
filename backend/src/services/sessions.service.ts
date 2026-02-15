@@ -10,6 +10,7 @@ import { Response } from 'express';
 import { WSException } from '@/exceptions/wsException';
 import { SessionLogs } from './session-logs.service';
 import { SessionLog } from '@/interfaces/session-logs.interface';
+import db from '@/database/init';
 
 interface SessionsShort extends Game {
   title: string;
@@ -42,6 +43,9 @@ export class SessionsService {
   }
 
   public async getSessions(userId: number): Promise<SessionsShort[]> {
+    const sessions = await db.query.sessions.findFirst();
+    console.log(sessions);
+
     const query = `
     SELECT s.id, s.title, g.name, v.version, s.players, g.max_players, s.status FROM sessions s
     INNER JOIN games g ON g.id = game_id_fk
