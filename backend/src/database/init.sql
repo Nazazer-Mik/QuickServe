@@ -1,11 +1,7 @@
--- If Exists Table Drop
 DROP TABLE IF EXISTS users cascade;
 
 CREATE EXTENSION IF NOT EXISTS "uuid-ossp";
--- ================
---   TABLE [users]
--- ================
--- create users table
+
 CREATE TABLE users(
     "id" SERIAL PRIMARY KEY,
     "username" VARCHAR(64) NOT NULL,
