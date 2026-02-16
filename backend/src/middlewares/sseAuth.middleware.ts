@@ -1,8 +1,10 @@
 import { RequestWithUser } from '@/interfaces/auth.interface';
 import TokenService from '@/services/token.service';
 import { NextFunction, Response } from 'express';
-import pg from '@database';
 import { HttpException } from '@/exceptions/httpException';
+import db from '@/database/init';
+import { eq } from 'drizzle-orm';
+import { users } from '@/database/schema';
 
 export const SseAuthMiddleware = async (req: RequestWithUser, res: Response, next: NextFunction) => {
   try {
@@ -10,22 +12,10 @@ export const SseAuthMiddleware = async (req: RequestWithUser, res: Response, nex
 
     if (cookie) {
       const { email } = await TokenService.validateRefreshToken(cookie);
-      const { rows, rowCount } = await pg.query(
-        `
-        SELECT
-          "id",
-          "username",
-          "email"
-        FROM
-          users
-        WHERE
-          "email" = $1
-      `,
-        [email],
-      );
+      const user = await db.query.users.findFirst({ columns: { id: true, username: true, email: true }, where: eq(users.email, email) });
 
-      if (rowCount) {
-        req.user = rows[0];
+      if (user) {
+        req.user = user;
         next();
       } else {
         next(new HttpException(401, 'No user found via token'));
