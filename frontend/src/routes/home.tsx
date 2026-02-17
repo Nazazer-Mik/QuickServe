@@ -14,6 +14,7 @@ import type { ServersShort } from "@/interfaces/servers.interface";
 import React from "react";
 import useSseStreaming from "@/hooks/useSseStreaming";
 import type { SessionLog } from "@/interfaces/session-logs.interface";
+import { dateStrToTimeStr } from "@/utils";
 
 interface IStats {
   players: number;
@@ -54,7 +55,15 @@ function RouteComponent() {
   useSseStreaming("/general-data/streaming", onSseUpdate);
 
   // ---- LOGS ----
+  const prepareLogs = (): null | HomeActivity[] => {
+    if (!stats.logs) return null;
 
+    return stats.logs.map((l) => ({
+      time: dateStrToTimeStr(l.createdTime),
+      sign: ">",
+      info: l.message,
+    }));
+  };
   //
 
   // --------- Template Data ---------
@@ -65,24 +74,6 @@ function RouteComponent() {
     { time: "10:00", players: 0 },
     { time: "14:00", players: 2 },
     { time: "20:00", players: 1 },
-  ];
-
-  const activity: HomeActivity[] = [
-    {
-      time: "14:20",
-      sign: ">",
-      info: "Backup created for Terraria server “Forests”",
-    },
-    {
-      time: "15:13",
-      sign: "-",
-      info: "Player x2d3z left Minecraft server “First”",
-    },
-    {
-      time: "15:46",
-      sign: "+",
-      info: "Player 1urkil joined Factorio server “University Team”",
-    },
   ];
 
   return (
@@ -167,7 +158,7 @@ function RouteComponent() {
               showBlocks
               optionalStyles="w-full"
             >
-              <ActivityBlock activity={activity} />
+              <ActivityBlock activity={prepareLogs()} />
             </Animate>
           </div>
         </div>
