@@ -3,5 +3,5 @@ export interface SessionLog {
   level: string;
   message: string;
   createdTime: string;
-  sessionId: string;
+  sessionId?: string;
 }

@@ -8,7 +8,7 @@ import { RequestWithUser } from '@/interfaces/auth.interface';
 import { Response } from 'express';
 import { SessionLogs } from './session-logs.service';
 import db from '@/database/init';
-import { games, saves, sessions, versions } from '@/database/schema';
+import { games, logs, saves, sessions, versions } from '@/database/schema';
 import { and, desc, eq, exists, sql, sum } from 'drizzle-orm';
 
 interface SessionsShort extends Omit<Game, 'id'> {
@@ -133,7 +133,17 @@ export class SessionsService {
         .from(sessions)
         .where(eq(sessions.adminId, userId));
 
-      return res;
+      const latestLogs = (
+        await db
+          .select({ id: logs.id, level: logs.level, message: logs.message, createdTime: logs.createdTime })
+          .from(logs)
+          .innerJoin(sessions, eq(sessions.id, logs.sessionId))
+          .where(eq(sessions.adminId, userId))
+          .orderBy(desc(logs.createdTime))
+          .limit(4)
+      ).reverse();
+
+      return { ...res, logs: latestLogs };
     };
 
     const intervalId = setInterval(async () => {

@@ -30,3 +30,7 @@ export function downloadFile(blob: Blob, filename: string) {
   a.remove();
   window.URL.revokeObjectURL(url);
 }
+
+export function dateStrToTimeStr(str: string) {
+  return new Date(str).toTimeString().slice(0, 5);
+}

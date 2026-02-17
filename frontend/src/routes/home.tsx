@@ -13,6 +13,14 @@ import $api from "@/http/axios-client";
 import type { ServersShort } from "@/interfaces/servers.interface";
 import React from "react";
 import useSseStreaming from "@/hooks/useSseStreaming";
+import type { SessionLog } from "@/interfaces/session-logs.interface";
+
+interface IStats {
+  players: number;
+  serversOnline: number;
+  totalServers: number;
+  logs?: SessionLog[];
+}
 
 async function getGeneralStats() {
   const sessions = (await $api.get("/sessions")).data as ServersShort[];
@@ -39,11 +47,15 @@ function RouteComponent() {
   const { previous: prevPage } = useHistoryStore();
 
   const statsOnload = Route.useLoaderData();
-  const [stats, setStats] = React.useState(statsOnload);
+  const [stats, setStats] = React.useState<IStats>(statsOnload);
   const onSseUpdate = (data: string) => {
     setStats(() => ({ ...JSON.parse(data) }));
   };
   useSseStreaming("/general-data/streaming", onSseUpdate);
+
+  // ---- LOGS ----
+
+  //
 
   // --------- Template Data ---------
   const chartData = [
@@ -101,7 +113,7 @@ function RouteComponent() {
                 showBlocks
               >
                 <div className="h-full shadow-[5px_5px_1px_rgba(0_0_0_/_1)] border-7 border-main-blue flex items-end bg-[#fcfcfe]">
-                  <img src="src/assets/meme.gif" />
+                  <img src="src/assets/icon.gif" className="max-h-80" />
                 </div>
               </Animate>
               <Animate

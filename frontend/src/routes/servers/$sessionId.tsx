@@ -16,6 +16,7 @@ import type {
 import type { SessionLog } from "@/interfaces/session-logs.interface";
 import { ServerTime } from "@/services/server-time.service";
 import useHistoryStore from "@/store/historyStore";
+import { dateStrToTimeStr } from "@/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { AnimatePresence, motion } from "motion/react";
 import React from "react";
@@ -37,10 +38,7 @@ async function getGeneralInfo(
 function formatLogs(logs: SessionLog[]) {
   return logs.length
     ? logs
-        .map(
-          (l) =>
-            `$> [${new Date(l.createdTime).toTimeString().slice(0, 5)}] ${l.message}`,
-        )
+        .map((l) => `$> [${dateStrToTimeStr(l.createdTime)}] ${l.message}`)
         .join("\n")
     : "$> ";
 }
