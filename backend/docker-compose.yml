@@ -65,10 +65,24 @@ services:
     networks:
       - backend
 
+  cache:
+    container_name: redis
+    image: redis:8
+    restart: 'always'
+    ports:
+      - '6379:6379'
+    command: redis-server --save 20 1 --loglevel warning
+    networks:
+      - backend
+    volumes:
+      - cache:/data
+
 networks:
   backend:
     driver: bridge
 
 volumes:
   data:
+    driver: local
+  cache:
     driver: local
