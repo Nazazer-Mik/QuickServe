@@ -8,7 +8,7 @@ import hpp from 'hpp';
 import morgan from 'morgan';
 import swaggerJSDoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
-import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, WS_PORT, WS_ADDRESS } from '@config';
+import { NODE_ENV, PORT, LOG_FORMAT, ORIGIN, CREDENTIALS, WS_PORT, WS_ADDRESS, REDIS_HOST, REDIS_PORT } from '@config';
 import { Routes } from '@interfaces/routes.interface';
 import { ErrorMiddleware } from '@middlewares/error.middleware';
 import { logger, stream } from '@utils/logger';
@@ -16,6 +16,7 @@ import { WebSocket } from 'ws';
 import SocketReceiver from './controllers/basic.controller';
 import fileUpload from 'express-fileupload';
 import { BackupService } from './services/backup.service';
+import { Job, Queue, Worker } from 'bullmq';
 
 export class App {
   // Standard Express tools
@@ -26,6 +27,10 @@ export class App {
   // Socket entity (client type)
   public ws: WebSocket;
 
+  // Queue (BullMQ)
+  public mq: Queue;
+  public mqWorker: Worker;
+
   constructor(routes: Routes[]) {
     this.app = express();
     this.env = NODE_ENV || 'development';
@@ -35,8 +40,43 @@ export class App {
     this.initializeRoutes(routes);
     this.initializeSwagger();
     this.initializeErrorHandling();
+    this.initializeQueue();
     this.initializeSockets();
     BackupService.checkCreateBackupFolder();
+  }
+
+  public initializeQueue() {
+    this.mq = new Queue('basic-messages', {
+      connection: {
+        host: REDIS_HOST,
+        port: Number(REDIS_PORT),
+      },
+      defaultJobOptions: {
+        removeOnComplete: true,
+        removeOnFail: 100,
+      },
+    });
+
+    this.mqWorker = new Worker(
+      'basic-messages',
+      async (job: Job) => {
+        switch (job.name) {
+          case 'Message':
+            await SocketReceiver.processMessagePacket(job.data);
+            break;
+          case 'Log':
+            await SocketReceiver.processLogPacket(job.data);
+            break;
+        }
+      },
+      {
+        connection: {
+          host: REDIS_HOST,
+          port: Number(REDIS_PORT),
+        },
+        useWorkerThreads: true,
+      },
+    );
   }
 
   public initializeSockets() {
@@ -57,7 +97,8 @@ export class App {
 
       this.ws.on('message', async (data: Buffer) => {
         try {
-          await SocketReceiver.findRoute(data.toString());
+          const routeData = await SocketReceiver.parseRoute(data.toString());
+          this.mq.add(routeData.type, routeData.data);
         } catch (e) {
           console.log(e);
         }

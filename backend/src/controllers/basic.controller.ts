@@ -36,7 +36,7 @@ function isWSPacket(value: unknown): value is WSPacket {
 }
 
 class SocketReceiver {
-  public static async findRoute(data: string) {
+  public static async parseRoute(data: string) {
     // ---------- DEBUGGING ----------
     console.log('DATA RECEIVED FROM WS: ');
     console.log(data);
@@ -54,17 +54,16 @@ class SocketReceiver {
       throw new WSException('INCOMING', `Invalid WebSocket packet shape: \n${parsed}`);
     }
 
-    switch (parsed.type) {
-      case 'Message':
-        await this.processMessagePacket(parsed);
-        break;
-      case 'Log':
-        await this.processLogPacket(parsed);
-        break;
-    }
+    return {
+      type: parsed.type,
+      data: {
+        ...parsed,
+        type: undefined,
+      },
+    };
   }
 
-  private static async processMessagePacket(packet: WSMessagePacket) {
+  public static async processMessagePacket(packet: WSMessagePacket) {
     switch (packet.message) {
       case 'STARTED':
         await BasicResponseService.startSession(packet.sessionID);
@@ -80,7 +79,7 @@ class SocketReceiver {
     }
   }
 
-  private static async processLogPacket(packet: WSLogPacket) {
+  public static async processLogPacket(packet: WSLogPacket) {
     await BasicResponseService.addLog(packet.sessionID, packet.body);
   }
 }
