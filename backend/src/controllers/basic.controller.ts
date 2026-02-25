@@ -63,7 +63,18 @@ class SocketReceiver {
     };
   }
 
-  public static async processMessagePacket(packet: WSMessagePacket) {
+  public static async processJob(type: string, data: any) {
+    switch (type) {
+      case 'Message':
+        await SocketReceiver.processMessagePacket(data);
+        break;
+      case 'Log':
+        await SocketReceiver.processLogPacket(data);
+        break;
+    }
+  }
+
+  public static async processMessagePacket(packet: Omit<WSMessagePacket, 'type'>) {
     switch (packet.message) {
       case 'STARTED':
         await BasicResponseService.startSession(packet.sessionID);
@@ -79,7 +90,7 @@ class SocketReceiver {
     }
   }
 
-  public static async processLogPacket(packet: WSLogPacket) {
+  public static async processLogPacket(packet: Omit<WSLogPacket, 'type'>) {
     await BasicResponseService.addLog(packet.sessionID, packet.body);
   }
 }

@@ -42,6 +42,7 @@ export class App {
     this.initializeErrorHandling();
     this.initializeQueue();
     this.initializeSockets();
+
     BackupService.checkCreateBackupFolder();
   }
 
@@ -57,26 +58,13 @@ export class App {
       },
     });
 
-    this.mqWorker = new Worker(
-      'basic-messages',
-      async (job: Job) => {
-        switch (job.name) {
-          case 'Message':
-            await SocketReceiver.processMessagePacket(job.data);
-            break;
-          case 'Log':
-            await SocketReceiver.processLogPacket(job.data);
-            break;
-        }
+    this.mqWorker = new Worker('basic-messages', async (job: Job) => await SocketReceiver.processJob(job.name, job.data), {
+      connection: {
+        host: REDIS_HOST,
+        port: Number(REDIS_PORT),
       },
-      {
-        connection: {
-          host: REDIS_HOST,
-          port: Number(REDIS_PORT),
-        },
-        useWorkerThreads: true,
-      },
-    );
+      useWorkerThreads: true,
+    });
   }
 
   public initializeSockets() {
