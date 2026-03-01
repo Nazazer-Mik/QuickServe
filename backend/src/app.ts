@@ -65,6 +65,12 @@ export class App {
       },
       useWorkerThreads: true,
     });
+
+    this.mqWorker.on('failed', (job, err) => {
+      console.log(`MQ Worker job failed. Type ${job.name}, data: `);
+      console.log(job.data);
+      console.log('Error description: ' + err);
+    });
   }
 
   public initializeSockets() {
