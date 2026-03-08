@@ -31,6 +31,15 @@ export class BasicService {
     return JSON.stringify(obj);
   }
 
+  public static remove(sessionID: string): string {
+    const obj = {
+      type: 'REMOVE',
+      sessionID,
+    };
+
+    return JSON.stringify(obj);
+  }
+
   public static restart(sessionID: string): string {
     const obj = {
       type: 'RESTART',

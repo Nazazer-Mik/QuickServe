@@ -223,7 +223,7 @@ export class SessionsService {
     };
 
     const removeSession = async () => {
-      const socketMsg = BasicService.stop(sessionId);
+      const socketMsg = BasicService.remove(sessionId);
       await updateSessionStatus('stopping', sessionId);
       await db.update(sessions).set({ toBeDeleted: true }).where(eq(sessions.id, sessionId));
       socket.send(socketMsg);
