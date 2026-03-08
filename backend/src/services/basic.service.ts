@@ -6,7 +6,7 @@ export class BasicService {
   public static create(preferences: Omit<SessionData, 'title'>, sessionID: string): string {
     const obj = {
       type: 'CREATE',
-      sessionID: sessionID,
+      sessionID,
       body: preferences,
     };
 
@@ -16,7 +16,7 @@ export class BasicService {
   public static start(sessionID: string): string {
     const obj = {
       type: 'START',
-      sessionID: sessionID,
+      sessionID,
     };
 
     return JSON.stringify(obj);
@@ -25,9 +25,22 @@ export class BasicService {
   public static stop(sessionID: string): string {
     const obj = {
       type: 'STOP',
-      sessionID: sessionID,
+      sessionID,
     };
 
     return JSON.stringify(obj);
+  }
+
+  public static restart(sessionID: string): string {
+    const obj = {
+      type: 'RESTART',
+      sessionID,
+    };
+
+    return JSON.stringify(obj);
+  }
+
+  public static ping(): string {
+    return JSON.stringify({ type: 'PING' });
   }
 }

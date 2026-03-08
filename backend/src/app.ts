@@ -17,6 +17,7 @@ import SocketReceiver from './controllers/basic.controller';
 import fileUpload from 'express-fileupload';
 import { BackupService } from './services/backup.service';
 import { Job, Queue, Worker } from 'bullmq';
+import { BasicService } from './services/basic.service';
 
 export class App {
   // Standard Express tools
@@ -26,6 +27,8 @@ export class App {
 
   // Socket entity (client type)
   public ws: WebSocket;
+  private heartbeat: NodeJS.Timer;
+  private reconnectDelay = 1;
 
   // Queue (BullMQ)
   public mq: Queue;
@@ -74,11 +77,20 @@ export class App {
   }
 
   public initializeSockets() {
+    console.log(
+      this.reconnectDelay === 1 ? '\n' : `\n(Attempt ${this.reconnectDelay}) ` + `Connecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}`,
+    );
+
     try {
       this.ws = new WebSocket(`ws://${WS_ADDRESS}:${WS_PORT}`);
 
       this.ws.on('open', () => {
         console.log('Connected to Basic!');
+        this.reconnectDelay = 1;
+
+        this.heartbeat = setInterval(async () => {
+          this.ws.send(BasicService.ping());
+        }, 30 * 1000);
       });
 
       this.ws.on('error', (...msg) => {
@@ -87,6 +99,11 @@ export class App {
 
       this.ws.on('close', () => {
         console.log('Disconnected from Basic!');
+        this.reconnectDelay++;
+
+        setTimeout(() => {
+          this.initializeSockets();
+        }, Math.min(this.reconnectDelay * 1000, 30 * 1000));
       });
 
       this.ws.on('message', async (data: Buffer) => {
@@ -110,7 +127,7 @@ export class App {
       logger.info(`=================================`);
     });
 
-    console.log(`\nConnecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}\n`);
+    console.log(`\nConnecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}`);
   }
 
   public getServer() {

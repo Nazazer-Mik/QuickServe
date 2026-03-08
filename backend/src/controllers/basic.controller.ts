@@ -7,7 +7,7 @@ interface WSLogPacket {
   body: string;
 }
 
-type WSMessageAction = 'STARTED' | 'STOPPED' | 'CRASHED';
+type WSMessageAction = 'STARTED' | 'STOPPED' | 'CRASHED' | 'RESTARTED';
 interface WSMessagePacket {
   type: 'Message';
   sessionID: string;
@@ -21,15 +21,17 @@ function isWSPacket(value: unknown): value is WSPacket {
 
   const v = value as any;
 
-  if (typeof v.type !== 'string' || typeof v.sessionID !== 'string') {
+  if (typeof v.type !== 'string') {
     return false;
   }
 
   switch (v.type) {
     case 'Message':
-      return typeof v.message === 'string';
+      return typeof v.message === 'string' && typeof v.sessionID === 'string';
     case 'Log':
-      return typeof v.body === 'string';
+      return typeof v.body === 'string' && typeof v.sessionID === 'string';
+    case 'PONG':
+      return true;
     default:
       return false;
   }
@@ -71,6 +73,8 @@ class SocketReceiver {
       case 'Log':
         await SocketReceiver.processLogPacket(data);
         break;
+      case 'PONG':
+        console.log('>-< heartbeat >-<');
     }
   }
 
@@ -84,6 +88,9 @@ class SocketReceiver {
         break;
       case 'STOPPED':
         await BasicResponseService.stopSession(packet.sessionID);
+        break;
+      case 'RESTARTED':
+        await BasicResponseService.startSession(packet.sessionID);
         break;
       default:
         throw new WSException('INCOMING', `No handler defined for message action type: ${packet.message}`);

@@ -216,38 +216,25 @@ export class SessionsService {
     // ------------------ Action Logic ------------------
     const updateSessionStatus = async (status: SessionStatus, id: string) => await db.update(sessions).set({ status }).where(eq(sessions.id, id));
 
-    const switchSession = async () => {
-      let nextStatus: SessionStatus | null;
-      let actionPrecise = '';
-      if (session.status === 'online') {
-        nextStatus = 'stopping';
-        actionPrecise = 'STOP';
-      } else if (session.status === 'stopped' || session.status === 'crashed') {
-        nextStatus = 'starting';
-        actionPrecise = 'START';
-      }
-
-      // If state is intermediary (starting/stopping) - do nothing.
-      if (!nextStatus) return;
-
-      await updateSessionStatus(nextStatus, sessionId);
-      socket.send(JSON.stringify({ type: actionPrecise, sessionId }));
-    };
-
     const restartSession = async () => {
+      const socketMsg = BasicService.restart(sessionId);
       await updateSessionStatus('starting', sessionId);
-      socket.send(JSON.stringify({ type: 'RESTART', sessionId }));
+      socket.send(socketMsg);
     };
 
     const removeSession = async () => {
+      const socketMsg = BasicService.stop(sessionId);
       await updateSessionStatus('stopping', sessionId);
       await db.update(sessions).set({ toBeDeleted: true }).where(eq(sessions.id, sessionId));
-      socket.send(JSON.stringify({ type: 'STOP', sessionId }));
+      socket.send(socketMsg);
     };
 
     switch (action) {
       case 'switch':
-        await switchSession();
+        // If state is intermediary (starting/stopping) - do nothing.
+        if (session.status === 'online' || session.status === 'stopped' || session.status === 'crashed') {
+          await this.switchSessionState(sessionId, socket);
+        }
         break;
       case 'restart':
         await restartSession();
