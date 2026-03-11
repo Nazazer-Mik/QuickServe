@@ -70,22 +70,22 @@ export class App {
     });
 
     this.mqWorker.on('failed', (job, err) => {
-      console.log(`MQ Worker job failed. Type ${job.name}, data: `);
-      console.log(job.data);
-      console.log('Error description: ' + err);
+      logger.error(`MQ Worker job failed. Type ${job.name}, data: `);
+      logger.error(job.data);
+      logger.error('Error description: ' + err);
     });
   }
 
   public initializeSockets() {
-    console.log(
-      this.reconnectDelay === 1 ? '\n' : `\n(Attempt ${this.reconnectDelay}) ` + `Connecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}`,
-    );
+    if (this.reconnectDelay !== 1) {
+      logger.info(`(Attempt ${this.reconnectDelay}) ` + `Connecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}`);
+    }
 
     try {
       this.ws = new WebSocket(`ws://${WS_ADDRESS}:${WS_PORT}`);
 
       this.ws.on('open', () => {
-        console.log('Connected to Basic!');
+        logger.info('Connected to Basic!');
         this.reconnectDelay = 1;
 
         this.heartbeat = setInterval(async () => {
@@ -94,11 +94,11 @@ export class App {
       });
 
       this.ws.on('error', (...msg) => {
-        console.log('Error connecting to WebSocket. Message: ' + msg);
+        logger.error('Error connecting to WebSocket. Message: ' + msg);
       });
 
       this.ws.on('close', () => {
-        console.log('Disconnected from Basic!');
+        logger.info('Disconnected from Basic!');
         this.reconnectDelay++;
 
         setTimeout(() => {
@@ -111,11 +111,11 @@ export class App {
           const routeData = await SocketReceiver.parseRoute(data.toString());
           this.mq.add(routeData.type, routeData.data);
         } catch (e) {
-          console.log(e);
+          logger.error(e);
         }
       });
     } catch (e) {
-      console.log(e);
+      logger.error(e);
     }
   }
 
@@ -127,7 +127,7 @@ export class App {
       logger.info(`=================================`);
     });
 
-    console.log(`\nConnecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}`);
+    logger.info(`Connecting to Basic via address: http://${WS_ADDRESS}:${WS_PORT}`);
   }
 
   public getServer() {

@@ -4,6 +4,7 @@ import { BackupPath } from '@/interfaces/backups.interface';
 import db from '@/database/init';
 import { saves } from '@/database/schema';
 import { desc, eq } from 'drizzle-orm';
+import { logger } from '@/utils/logger';
 
 const DIRNAME = '/quickserve-backups';
 
@@ -18,7 +19,7 @@ export class BackupService {
   }
 
   public static checkCreateBackupFolder() {
-    if (this.checkCreateFolder(DIRNAME)) console.log('Backup directory created!');
+    if (this.checkCreateFolder(DIRNAME)) logger.info('Backup directory created!');
   }
 
   public static async createBackupRecord(userId: number, sessionId: string, filename: string): Promise<string> {

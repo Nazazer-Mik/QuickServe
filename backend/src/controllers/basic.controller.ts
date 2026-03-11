@@ -1,5 +1,6 @@
 import { WSException } from '@/exceptions/wsException';
 import { BasicResponseService } from '@/services/basic-response.service';
+import { logger } from '@/utils/logger';
 
 interface WSLogPacket {
   type: 'Log';
@@ -40,8 +41,8 @@ function isWSPacket(value: unknown): value is WSPacket {
 class SocketReceiver {
   public static async parseRoute(data: string) {
     // ---------- DEBUGGING ----------
-    console.log('DATA RECEIVED FROM WS: ');
-    console.log(data);
+    logger.info('DATA RECEIVED FROM WS: ');
+    logger.info(data);
     // ---------- --------- ----------
 
     let parsed: unknown;
@@ -74,7 +75,7 @@ class SocketReceiver {
         await SocketReceiver.processLogPacket(data);
         break;
       case 'PONG':
-        console.log('>-< heartbeat >-<');
+        logger.info('>-< heartbeat >-<');
     }
   }
 
