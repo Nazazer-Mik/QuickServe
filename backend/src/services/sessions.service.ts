@@ -157,7 +157,7 @@ export class SessionsService {
     });
   }
 
-  public async createSession(pref: SessionData, userId: number, socket: WebSocket): Promise<void> {
+  public async createSession(pref: SessionData, userId: number, socket: WebSocket): Promise<string> {
     // Getting IDs before inserting
     const { id: gameId } = await db.query.games.findFirst({ columns: { id: true }, where: eq(games.name, pref.game) });
     if (!gameId) {
@@ -180,7 +180,34 @@ export class SessionsService {
 
     // Notifying Basic of changes
     const reqToBasic = BasicService.create({ game: pref.game, version: pref.version, password: pref.password }, sessionID);
-    socket.send(reqToBasic);
+    // socket.send(reqToBasic);
+
+    return sessionID;
+  }
+
+  public async creationProgressSse(req: RequestWithUser, res: Response, sessionId: string): Promise<void> {
+    let testCounter = 0;
+
+    const getProgress = async () => {
+      // Count progress here based on logs and find link if one was generated
+
+      if (testCounter < 100) ++testCounter;
+
+      return {
+        progress: testCounter,
+        link: testCounter < 100 ? '' : 'HERE IS YOUR LINK',
+      };
+    };
+
+    const intervalId = setInterval(async () => {
+      const stats = await getProgress();
+      res.write(`data: ${JSON.stringify(stats)}\n\n`);
+    }, 25);
+
+    req.on('close', () => {
+      clearInterval(intervalId);
+      res.end();
+    });
   }
 
   public async switchSessionState(sessionId: string, socket: WebSocket): Promise<void> {

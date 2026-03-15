@@ -4,6 +4,7 @@ import LinkPage from "@/components/servers/new/pages/LinkPage";
 import PasswordSelectionPage from "@/components/servers/new/pages/PasswordSelectionPage";
 import type { Selection } from "@/components/servers/new/pages/selection.type";
 import VersionSelectionPage from "@/components/servers/new/pages/VersionSelectionPage";
+import useSseStreaming from "@/hooks/useSseStreaming";
 import $api from "@/http/axios-client";
 import type { GameWithVersions } from "@/interfaces/games.interface";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
@@ -20,9 +21,10 @@ export const Route = createFileRoute("/servers/new")({
   component: RouteComponent,
 });
 
-async function sendCreateReq(pref: Selection) {
+async function sendCreateReq(pref: Selection): Promise<string | void> {
   try {
-    await $api.post("/sessions", pref);
+    const { id } = (await $api.post("/sessions", pref)).data;
+    return id;
   } catch (e) {
     console.log(e);
   }
@@ -59,7 +61,7 @@ function RouteComponent() {
   };
 
   // Function for setting selection
-  const processSelection = <k extends keyof Selection>(
+  const processSelection = async <k extends keyof Selection>(
     key: k,
     value: Selection[k],
   ) => {
@@ -67,9 +69,29 @@ function RouteComponent() {
     nextPage();
   };
 
-  // ------------------- FOR TESTING ONLY -------------------
-  const LINK = "longhashedlink.quickserve.app";
+  // Progress page setup
+  // const [progress, setProgress] = React.useState(0);
+  const [link, setLink] = React.useState("");
+  const [sessionId, setSessionId] = React.useState("");
+  // const processCreation = async () => {
+  //   const sessionId = await sendCreateReq(selection);
 
+  //   const onSseUpdate = (data: string) => {
+  //     const obj = JSON.parse(data);
+  //     if (obj.link) {
+  //       setProgress(100);
+  //       setLink(obj.link);
+
+  //       setTimeout(nextPage, 300);
+  //     } else if (obj.progress) {
+  //       setProgress(obj.progress);
+  //     }
+  //   };
+
+  //   useSseStreaming(`/sessions/creation/streaming/${sessionId}`, onSseUpdate);
+  // };
+
+  // List containing all pages components
   const pages: Record<number, ReactNode> = {
     1: (
       <GameSelectionPage
@@ -86,8 +108,18 @@ function RouteComponent() {
       />
     ),
     3: <PasswordSelectionPage setOption={processSelection} back={prevPage} />,
-    4: <LaunchingPage progress={60} />,
-    5: <LinkPage link={LINK} exit={exitPage} />,
+    4: (
+      <>
+        {sessionId && (
+          <LaunchingPage
+            nextPage={nextPage}
+            setLink={setLink}
+            sessionId={sessionId}
+          />
+        )}
+      </>
+    ),
+    5: <LinkPage link={link} exit={exitPage} />,
   };
 
   React.useEffect(() => {
@@ -95,14 +127,17 @@ function RouteComponent() {
       setOldPageNum(pageNum);
     }, 1000);
 
-    // ----------------------------FOR TESTING ONLY----------------------------
-    if (pageNum === 4) {
-      sendCreateReq(selection);
-      setTimeout(() => {
-        nextPage();
-      }, 3000);
+    const sendWrapper = async () => {
+      const id = await sendCreateReq(selection);
+      if (id) {
+        setSessionId(id);
+      }
+    };
+
+    // If last page with inputs is completed, send all the data for server creation
+    if (pageNum === 4 && selection.password && selection.title) {
+      sendWrapper();
     }
-    // ----------------------------
   }, [pageNum]);
 
   return (

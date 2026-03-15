@@ -1,12 +1,36 @@
 import { Progress } from "@/components/retroui/Progress";
 import { EntranceAnimation } from "../EntranceAnimation";
 import { Text } from "@/components/retroui/Text";
+import React from "react";
+import useSseStreaming from "@/hooks/useSseStreaming";
 
 interface Props {
-  progress: number;
+  sessionId: string;
+  setLink(val: string): void;
+  nextPage(): void;
 }
 
-export default function LaunchingPage({ progress }: Props) {
+export default function LaunchingPage({ nextPage, setLink, sessionId }: Props) {
+  const linkReceived = React.useRef<boolean>(false);
+  const [progress, setProgress] = React.useState(0);
+
+  const onSseUpdate = (data: string) => {
+    const obj = JSON.parse(data);
+    if (obj.link) {
+      setProgress(100);
+      setLink(obj.link);
+
+      if (!linkReceived.current) {
+        nextPage();
+        linkReceived.current = true;
+      }
+    } else if (obj.progress) {
+      setProgress(obj.progress);
+    }
+  };
+
+  useSseStreaming(`/sessions/creation/streaming/${sessionId}`, onSseUpdate);
+
   return (
     <EntranceAnimation delay={0}>
       <div className="flex flex-col items-center gap-8">

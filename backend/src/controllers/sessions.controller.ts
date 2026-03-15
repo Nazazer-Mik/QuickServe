@@ -124,9 +124,23 @@ export class SessionsController {
         throw new HttpException(400, 'Missing preferences for game creation.');
       }
 
-      await this.sessions.createSession(sessionsDetails, req.user.id, socket);
+      const id = await this.sessions.createSession(sessionsDetails, req.user.id, socket);
 
-      res.send('Created');
+      res.json({ id });
+    } catch (e) {
+      next(e);
+    }
+  };
+
+  public createSessionProgress = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const sessionId = req.params.id;
+
+      res.setHeader('Content-Type', 'text/event-stream');
+      res.setHeader('Cache-Control', 'no-cache');
+      res.setHeader('Connection', 'keep-alive');
+
+      await this.sessions.creationProgressSse(req, res, sessionId);
     } catch (e) {
       next(e);
     }
