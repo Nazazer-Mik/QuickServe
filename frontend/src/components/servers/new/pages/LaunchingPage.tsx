@@ -21,7 +21,7 @@ export default function LaunchingPage({ nextPage, setLink, sessionId }: Props) {
       setLink(obj.link);
 
       if (!linkReceived.current) {
-        nextPage();
+        setTimeout(nextPage, 500);
         linkReceived.current = true;
       }
     } else if (obj.progress) {

@@ -10,6 +10,7 @@ import { SessionLogs } from './session-logs.service';
 import db from '@/database/init';
 import { games, logs, saves, sessions, versions } from '@/database/schema';
 import { and, desc, eq, exists, sql, sum } from 'drizzle-orm';
+import { length } from 'class-validator';
 
 interface SessionsShort extends Omit<Game, 'id'> {
   id: string;
@@ -186,23 +187,41 @@ export class SessionsService {
   }
 
   public async creationProgressSse(req: RequestWithUser, res: Response, sessionId: string): Promise<void> {
-    let testCounter = 0;
-
     const getProgress = async () => {
       // Count progress here based on logs and find link if one was generated
+      let progress = 0;
+      let link = '';
 
-      if (testCounter < 100) ++testCounter;
+      const logs = '$> [20:24]    1.252 Info ServerRouter.cpp:547: Own address is IP ADDR:({46.150.78.85:29729}) (confirmed by pingpong4)';
+
+      //Descending order
+      const factorioRegExps = {
+        100: /Own address is IP ADDR:\(\{(\d{1,3}(?:\.\d{1,3}){3}):(\d+)\}\) \(confirmed by pingpong(\d+)\)/,
+      };
+      const IP_PORT_MASK = /(\d{1,3}(?:\.\d{1,3}){3}:\d+)/;
+
+      for (const k in factorioRegExps) {
+        if (logs.match(factorioRegExps[k])) {
+          progress = Number(k);
+
+          if (progress === 100) {
+            const matches = logs.match(IP_PORT_MASK);
+            link = matches[matches.length - 1];
+            break;
+          }
+        }
+      }
 
       return {
-        progress: testCounter,
-        link: testCounter < 100 ? '' : 'HERE IS YOUR LINK',
+        progress,
+        link,
       };
     };
 
     const intervalId = setInterval(async () => {
       const stats = await getProgress();
       res.write(`data: ${JSON.stringify(stats)}\n\n`);
-    }, 25);
+    }, 500);
 
     req.on('close', () => {
       clearInterval(intervalId);
