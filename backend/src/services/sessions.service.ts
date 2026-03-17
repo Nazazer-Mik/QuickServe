@@ -11,6 +11,7 @@ import db from '@/database/init';
 import { games, logs, saves, sessions, versions } from '@/database/schema';
 import { and, desc, eq, exists, sql, sum } from 'drizzle-orm';
 import { length } from 'class-validator';
+import ProgressLoad from './progress-load.service';
 
 interface SessionsShort extends Omit<Game, 'id'> {
   id: string;
@@ -188,28 +189,15 @@ export class SessionsService {
 
   public async creationProgressSse(req: RequestWithUser, res: Response, sessionId: string): Promise<void> {
     const getProgress = async () => {
-      // Count progress here based on logs and find link if one was generated
-      let progress = 0;
       let link = '';
 
-      const logs = '$> [20:24]    1.252 Info ServerRouter.cpp:547: Own address is IP ADDR:({46.150.78.85:29729}) (confirmed by pingpong4)';
+      // Retrieve all logs for the session and join into one string
+      const res = await db.select({ contents: logs.message }).from(logs).where(eq(logs.sessionId, sessionId));
+      const logsMerged = res.reduce((acc, curr) => (acc += ` ${curr.contents} `), '');
 
-      //Descending order
-      const factorioRegExps = {
-        100: /Own address is IP ADDR:\(\{(\d{1,3}(?:\.\d{1,3}){3}):(\d+)\}\) \(confirmed by pingpong(\d+)\)/,
-      };
-      const IP_PORT_MASK = /(\d{1,3}(?:\.\d{1,3}){3}:\d+)/;
-
-      for (const k in factorioRegExps) {
-        if (logs.match(factorioRegExps[k])) {
-          progress = Number(k);
-
-          if (progress === 100) {
-            const matches = logs.match(IP_PORT_MASK);
-            link = matches[matches.length - 1];
-            break;
-          }
-        }
+      const progress = ProgressLoad.getFactorioProgress(logsMerged);
+      if (progress === 100) {
+        link = ProgressLoad.getFactorioLink(logsMerged);
       }
 
       return {
