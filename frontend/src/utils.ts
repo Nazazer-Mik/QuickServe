@@ -34,3 +34,9 @@ export function downloadFile(blob: Blob, filename: string) {
 export function dateStrToTimeStr(str: string) {
   return new Date(str).toTimeString().slice(0, 5);
 }
+
+export function dateStrToHumanFormat(str: string) {
+  const date = new Date(str);
+
+  return `${date.getDate()} ${date.toDateString().slice(3, 7)}, ${date.getFullYear()}`;
+}

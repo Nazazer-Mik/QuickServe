@@ -1,0 +1,17 @@
+import { UsersController } from '@/controllers/users.controller';
+import { Routes } from '@/interfaces/routes.interface';
+import { AuthMiddleware } from '@/middlewares/auth.middleware';
+import { Router } from 'express';
+
+export class UsersRoute implements Routes {
+  public router = Router();
+  public games = new UsersController();
+
+  constructor() {
+    this.initializeRoutes();
+  }
+
+  private initializeRoutes() {
+    this.router.get('/profile', AuthMiddleware, this.games.getGeneralStats);
+  }
+}

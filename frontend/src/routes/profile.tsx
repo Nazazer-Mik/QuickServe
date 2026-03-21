@@ -4,13 +4,34 @@ import { Card } from "@/components/retroui/Card";
 import { Text } from "@/components/retroui/Text";
 import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
+import $api from "@/http/axios-client";
+import { dateStrToHumanFormat } from "@/utils";
 import { createFileRoute } from "@tanstack/react-router";
+import React from "react";
+
+interface ProfileStats {
+  username: string;
+  email: string;
+  createdTime: string;
+  totalPlaytime: string;
+}
+
+async function getStats(): Promise<ProfileStats> {
+  const stats = await $api.get("/profile");
+  return stats.data;
+}
 
 export const Route = createFileRoute("/profile")({
+  loader: getStats,
   component: RouteComponent,
 });
 
 function RouteComponent() {
+  const statsPreloaded = Route.useLoaderData();
+  const [stats, setStats] = React.useState(statsPreloaded);
+
+  const wrapProperties = (val: any) => val ?? "Loading...";
+
   return (
     <div className="w-screen min-h-screen bg-main-white">
       <Header />
@@ -19,9 +40,9 @@ function RouteComponent() {
         <Card className="flex items-center gap-5">
           <Avatar />
           <Text as={"h3"}>
-            <div>Nazazer_081315</div>
+            <div>{wrapProperties(stats.username)}</div>
             <Text as={"p"} className="text-[#656565]">
-              Created on 14 Feb, 2026
+              Created on {dateStrToHumanFormat(stats.createdTime)}
             </Text>
           </Text>
         </Card>
@@ -30,7 +51,7 @@ function RouteComponent() {
             <Text as={"h3"}>
               <div>Total Playtime</div>
               <Text as={"h5"} className="text-[#656565]">
-                10 hours
+                {wrapProperties(stats.totalPlaytime)}
               </Text>
             </Text>
           </Card>
@@ -46,7 +67,7 @@ function RouteComponent() {
         <Card className="flex justify-start gap-5">
           <Text as={"h5"}>EMAIL:</Text>
           <Text as={"p"} className="text-lg">
-            nazar.mikhai@gmail.com
+            {wrapProperties(stats.email)}
           </Text>
         </Card>
         <Card>

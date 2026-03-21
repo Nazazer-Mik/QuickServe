@@ -182,7 +182,7 @@ export class SessionsService {
 
     // Notifying Basic of changes
     const reqToBasic = BasicService.create({ game: pref.game, version: pref.version, password: pref.password }, sessionID);
-    // socket.send(reqToBasic);
+    socket.send(reqToBasic);
 
     return sessionID;
   }
