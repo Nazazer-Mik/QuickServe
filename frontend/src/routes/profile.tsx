@@ -5,8 +5,9 @@ import { Text } from "@/components/retroui/Text";
 import Header from "@/components/structural/Header";
 import HeaderSpacer from "@/components/structural/HeaderSpacer";
 import $api from "@/http/axios-client";
+import useAuthStore from "@/store/authStore";
 import { dateStrToHumanFormat } from "@/utils";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import React from "react";
 
 interface ProfileStats {
@@ -29,8 +30,14 @@ export const Route = createFileRoute("/profile")({
 function RouteComponent() {
   const statsPreloaded = Route.useLoaderData();
   const [stats, setStats] = React.useState(statsPreloaded);
+  const { logout } = useAuthStore();
+  const navigate = useNavigate({ from: "/profile" });
 
   const wrapProperties = (val: any) => val ?? "Loading...";
+  const logoutRedirect = async () => {
+    await logout();
+    navigate({ to: "/auth/login" });
+  };
 
   return (
     <div className="w-screen min-h-screen bg-main-white">
@@ -83,7 +90,10 @@ function RouteComponent() {
             <Button>Change Password</Button>
           </div>
         </Card>
-        <Button className="bg-main-red justify-center hover:bg-main-red/50">
+        <Button
+          className="bg-main-red justify-center hover:bg-main-red/50"
+          onClick={logoutRedirect}
+        >
           LOGOUT
         </Button>
       </div>

@@ -63,7 +63,7 @@ const useAuthStoreBase = create<AuthState & AuthActions>()(
     },
     logout: async () => {
       try {
-        await $api.get("/logout");
+        await $api.post("/logout");
 
         localStorage.removeItem("accessToken");
         set(() => ({ userData: { username: "", email: "" } }));
