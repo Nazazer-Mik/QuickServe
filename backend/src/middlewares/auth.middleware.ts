@@ -6,7 +6,7 @@ import db from '@/database/init';
 import { eq } from 'drizzle-orm';
 import { users } from '@/database/schema';
 
-const getAuthorization = req => {
+const getAuthorization = (req: RequestWithUser) => {
   // const cookie = req.cookies['Authorization'];
   // if (cookie) return cookie;
 
