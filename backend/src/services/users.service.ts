@@ -9,7 +9,7 @@ export class UsersService {
   public async getGeneralStats(user: User) {
     const userDb = await db.query.users.findFirst({ where: eq(users.email, user.email) });
     const userSessions = await db.query.sessions.findMany({ where: eq(sessions.adminId, userDb.id) });
-    const totalPlaytime: number = userSessions.map(s => s.uptime).reduce((acc, curr) => acc + curr);
+    const totalPlaytime: number = userSessions.length === 0 ? 0 : userSessions.map(s => s.uptime).reduce((acc, curr) => acc + curr);
 
     let playtimeStr = '';
     if (totalPlaytime == 0) {

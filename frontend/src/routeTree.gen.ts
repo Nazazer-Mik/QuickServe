@@ -81,7 +81,7 @@ export interface FileRoutesByFullPath {
   '/auth/registration': typeof AuthRegistrationRoute
   '/servers/$sessionId': typeof ServersSessionIdRoute
   '/servers/new': typeof ServersNewRoute
-  '/servers': typeof ServersIndexRoute
+  '/servers/': typeof ServersIndexRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -120,7 +120,7 @@ export interface FileRouteTypes {
     | '/auth/registration'
     | '/servers/$sessionId'
     | '/servers/new'
-    | '/servers'
+    | '/servers/'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -200,7 +200,7 @@ declare module '@tanstack/react-router' {
     '/servers/': {
       id: '/servers/'
       path: '/servers'
-      fullPath: '/servers'
+      fullPath: '/servers/'
       preLoaderRoute: typeof ServersIndexRouteImport
       parentRoute: typeof rootRouteImport
     }

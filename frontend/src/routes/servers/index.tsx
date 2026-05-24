@@ -15,6 +15,8 @@ import type {
   ServerStatus,
 } from "@/interfaces/servers.interface";
 import { toast } from "sonner";
+import Placeholder from "@/components/Placeholder";
+import { FcTimeline } from "react-icons/fc";
 
 async function fetchServers(): Promise<ServersShort[]> {
   const { data: servers } = await $api.get("/sessions");
@@ -36,7 +38,7 @@ function isServerOn(status: ServerStatus) {
 }
 
 function RouteComponent() {
-  const navigate = useNavigate({ from: "/servers" });
+  const navigate = useNavigate({ from: "/servers/" });
   const [pageVisible, setPageVisible] = React.useState(true);
 
   // Actual servers data
@@ -110,10 +112,14 @@ function RouteComponent() {
 
           <ExitAnimationWrapper show={pageVisible} exitDelay={0.1}>
             <div className="mt-12 mb-25 space-y-4">
-              <AnimatedList
-                list={serversWrapped}
-                ids={servers.map((s) => s.id)}
-              />
+              {serversWrapped.length ? (
+                <AnimatedList
+                  list={serversWrapped}
+                  ids={servers.map((s) => s.id)}
+                />
+              ) : (
+                <Placeholder itemName="servers" />
+              )}
             </div>
           </ExitAnimationWrapper>
         </div>
