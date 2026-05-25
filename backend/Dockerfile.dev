@@ -4,6 +4,9 @@ FROM node:16.18-buster-slim
 # Copy Dir
 COPY . ./app
 
+# Create Dir for backups, avatars etc.
+RUN mkdir /quickserve-data
+
 # Work to Dir
 WORKDIR /app
 

@@ -6,7 +6,7 @@ import { saves } from '@/database/schema';
 import { desc, eq } from 'drizzle-orm';
 import { logger } from '@/utils/logger';
 
-const DIRNAME = '/quickserve-backups';
+const DIRNAME = '/quickserve-data/backups';
 
 export class BackupService {
   private static checkCreateFolder(folder: string): boolean {

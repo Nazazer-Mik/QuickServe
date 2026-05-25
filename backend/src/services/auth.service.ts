@@ -6,6 +6,7 @@ import TokenService from './token.service';
 import db from '@/database/init';
 import { users } from '@/database/schema';
 import { eq, exists } from 'drizzle-orm';
+import { AvatarService } from './avatar.service';
 
 const createCookie = (token: string, maxAge: number): string => {
   return `Authorization=${token}; HttpOnly; Max-Age=${maxAge};`;
@@ -29,9 +30,12 @@ export class AuthService {
     const res = await db.select({ exists: exists(db.select().from(users).where(eq(users.email, email))) });
     if (res[0]?.exists) throw new HttpException(409, `This email ${userData.email} already exists`);
 
+    // Randomly allocating one of default avatars
+    const avatarDir = AvatarService.allocateRandAvatar();
+
     // Paste data into DB
     const hashedPassword = await hash(password, 10);
-    await db.insert(users).values({ username, email, password: hashedPassword });
+    await db.insert(users).values({ username, email, password: hashedPassword, avatar: avatarDir });
   }
 
   public async login(userData: User): Promise<{ cookie: string; loginData: User & { accessToken: string } }> {

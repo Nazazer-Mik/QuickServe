@@ -13,6 +13,7 @@ export const users = table('users', {
   createdTime: timestamp('created_time').defaultNow(),
   refreshToken: varchar('refresh_token', { length: 255 }),
   isActive: boolean('is_active').default(true),
+  avatar: text(),
 });
 
 export const usersRelations = relations(users, ({ many }) => ({
