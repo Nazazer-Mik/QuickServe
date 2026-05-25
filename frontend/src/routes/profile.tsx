@@ -50,7 +50,9 @@ function RouteComponent() {
       <HeaderSpacer />
       <div className="w-full mt-15 flex items-center justify-center flex-col gap-7 [&>*]:w-[40vw] [&>*]:px-5 [&>*]:py-3">
         <Card className="flex items-center gap-5">
-          <Avatar />
+          <Avatar>
+            <Avatar.Image src="" />
+          </Avatar>
           <Text as={"h3"}>
             <div>{wrapProperties(stats.username)}</div>
             <Text as={"p"} className="text-[#656565]">

@@ -9,7 +9,8 @@ CREATE TABLE users(
     "password" VARCHAR(255) NOT NULL,
     "created_time" TIMESTAMPTZ DEFAULT NOW(),
     "refresh_token" VARCHAR(255),
-    "is_active" BOOLEAN DEFAULT TRUE
+    "is_active" BOOLEAN DEFAULT TRUE,
+    "avatar" TEXT
 );
 
 CREATE TABLE games(

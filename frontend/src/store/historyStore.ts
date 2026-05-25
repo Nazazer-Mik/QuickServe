@@ -11,6 +11,9 @@ interface HistoryActions {
   setPath: (newPath: string) => void;
 }
 
+// This store is created purely for tracking page transitions
+// Animation would be playing conditionally, depending on what was
+// the previous page
 const useHistoryStoreBase = create<HistoryState & HistoryActions>()(
   devtools((set) => ({
     previous: "",
@@ -21,7 +24,7 @@ const useHistoryStoreBase = create<HistoryState & HistoryActions>()(
         current: newPath,
       }));
     },
-  }))
+  })),
 );
 
 const useHistoryStore = createSelectors(useHistoryStoreBase);

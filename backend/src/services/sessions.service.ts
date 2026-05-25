@@ -145,7 +145,7 @@ export class SessionsService {
           .limit(4)
       ).reverse();
 
-      return { ...res, logs: latestLogs };
+      return { ...res, players: res.players ?? 0, logs: latestLogs };
     };
 
     const intervalId = setInterval(async () => {
