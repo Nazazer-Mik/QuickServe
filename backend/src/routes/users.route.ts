@@ -13,5 +13,6 @@ export class UsersRoute implements Routes {
 
   private initializeRoutes() {
     this.router.get('/profile', AuthMiddleware, this.games.getGeneralStats);
+    this.router.get('/profile/avatar', AuthMiddleware, this.games.getAvatar);
   }
 }

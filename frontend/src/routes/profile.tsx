@@ -18,11 +18,16 @@ interface ProfileStats {
   email: string;
   createdTime: string;
   totalPlaytime: string;
+  avatar: string;
 }
 
 async function getStats(): Promise<ProfileStats> {
   const stats = await $api.get("/profile");
-  return stats.data;
+
+  const avatarRes = await $api.get(`/profile/avatar`, { responseType: "blob" });
+  const avatarURL = URL.createObjectURL(avatarRes.data);
+
+  return { ...stats.data, avatar: avatarURL };
 }
 
 export const Route = createFileRoute("/profile")({
@@ -51,7 +56,7 @@ function RouteComponent() {
       <div className="w-full mt-15 flex items-center justify-center flex-col gap-7 [&>*]:w-[40vw] [&>*]:px-5 [&>*]:py-3">
         <Card className="flex items-center gap-5">
           <Avatar>
-            <Avatar.Image src="" />
+            <Avatar.Image src={stats.avatar} />
           </Avatar>
           <Text as={"h3"}>
             <div>{wrapProperties(stats.username)}</div>
