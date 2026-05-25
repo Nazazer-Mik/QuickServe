@@ -57,6 +57,18 @@ function RouteComponent() {
         <Card className="flex items-center gap-5">
           <Avatar>
             <Avatar.Image src={stats.avatar} />
+            <input
+              id="avatar"
+              type="file"
+              className="hidden"
+              accept="image/png, image/jpeg"
+            />
+            <label htmlFor="avatar" className="absolute inset-0 rounded-full">
+              <Avatar.Image
+                src="/src/assets/edit.png"
+                className="opacity-0 hover:opacity-100 cursor-pointer transition ease-out rounded-full"
+              />
+            </label>
           </Avatar>
           <Text as={"h3"}>
             <div>{wrapProperties(stats.username)}</div>
