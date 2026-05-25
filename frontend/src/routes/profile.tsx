@@ -1,3 +1,6 @@
+import ChangeDialog, {
+  type TDialogState,
+} from "@/components/profile/ChangeDialog";
 import { Avatar } from "@/components/retroui/Avatar";
 import { Button } from "@/components/retroui/Button";
 import { Card } from "@/components/retroui/Card";
@@ -32,6 +35,8 @@ function RouteComponent() {
   const [stats, setStats] = React.useState(statsPreloaded);
   const { logout } = useAuthStore();
   const navigate = useNavigate({ from: "/profile" });
+
+  const [dialogState, setDialogState] = React.useState<TDialogState>("none");
 
   const wrapProperties = (val: any) => val ?? "Loading...";
   const logoutRedirect = async () => {
@@ -85,9 +90,15 @@ function RouteComponent() {
             Danger Zone
           </Text>
           <div className="flex justify-start gap-3 mt-3">
-            <Button>Change Username</Button>
-            <Button>Change Email</Button>
-            <Button>Change Password</Button>
+            <Button onClick={() => setDialogState("username")}>
+              Change Username
+            </Button>
+            <Button onClick={() => setDialogState("email")}>
+              Change Email
+            </Button>
+            <Button onClick={() => setDialogState("password")}>
+              Change Password
+            </Button>
           </div>
         </Card>
         <Button
@@ -97,6 +108,7 @@ function RouteComponent() {
           LOGOUT
         </Button>
       </div>
+      <ChangeDialog state={dialogState} close={() => setDialogState("none")} />
     </div>
   );
 }
