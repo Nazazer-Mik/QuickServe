@@ -11,7 +11,8 @@ import $api from "@/http/axios-client";
 import useAuthStore from "@/store/authStore";
 import { dateStrToHumanFormat } from "@/utils";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import React from "react";
+import React, { type ChangeEvent } from "react";
+import { toast } from "sonner";
 
 interface ProfileStats {
   username: string;
@@ -21,11 +22,16 @@ interface ProfileStats {
   avatar: string;
 }
 
-async function getStats(): Promise<ProfileStats> {
-  const stats = await $api.get("/profile");
-
+async function getAvatar() {
   const avatarRes = await $api.get(`/profile/avatar`, { responseType: "blob" });
   const avatarURL = URL.createObjectURL(avatarRes.data);
+
+  return avatarURL;
+}
+
+async function getStats(): Promise<ProfileStats> {
+  const stats = await $api.get("/profile");
+  const avatarURL = await getAvatar();
 
   return { ...stats.data, avatar: avatarURL };
 }
@@ -49,6 +55,26 @@ function RouteComponent() {
     navigate({ to: "/auth/login" });
   };
 
+  const processAvatar = async (e: ChangeEvent<HTMLInputElement>) => {
+    try {
+      if (!e.target.files?.length) return;
+
+      const file = e.target.files[0];
+      const formData = new FormData();
+      formData.append("avatar", file);
+
+      await $api.post("/profile/avatar", formData);
+
+      const newAvatarURL = await getAvatar();
+      setStats((prev) => ({ ...prev, avatar: newAvatarURL }));
+
+      toast.success("Avatar uploaded successfully!");
+    } catch (e) {
+      console.error(e);
+      toast.error("Something went wrong!");
+    }
+  };
+
   return (
     <div className="w-screen min-h-screen bg-main-white">
       <Header />
@@ -62,6 +88,7 @@ function RouteComponent() {
               type="file"
               className="hidden"
               accept="image/png, image/jpeg"
+              onChange={processAvatar}
             />
             <label htmlFor="avatar" className="absolute inset-0 rounded-full">
               <Avatar.Image

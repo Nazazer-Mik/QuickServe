@@ -2,7 +2,7 @@ import { HttpException } from '@/exceptions/httpException';
 import { NextFunction, Request, Response } from 'express';
 import { UploadedFile } from 'express-fileupload';
 
-const PERMITTED_EXTENSIONS = ['.zip', '.wld', '.msav'];
+const PERMITTED_EXTENSIONS = ['.zip', '.wld', '.msav', '.png', '.jpg', '.jpeg'];
 
 export const FileExtensionMiddleware = (req: Request, res: Response, next: NextFunction) => {
   const incorrectExtensions = [];

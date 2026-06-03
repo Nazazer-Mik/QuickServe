@@ -2,9 +2,11 @@ import db from '@/database/init';
 import { users } from '@/database/schema';
 import { HttpException } from '@/exceptions/httpException';
 import { RequestWithUser } from '@/interfaces/auth.interface';
+import { AvatarService } from '@/services/avatar.service';
 import UsersService from '@/services/users.service';
 import { eq } from 'drizzle-orm';
 import { NextFunction, Request, Response } from 'express';
+import { UploadedFile } from 'express-fileupload';
 import Container from 'typedi';
 
 export class UsersController {
@@ -29,6 +31,29 @@ export class UsersController {
       }
 
       res.sendFile(userObj.dir);
+    } catch (e) {
+      next(e);
+    }
+  };
+
+  public setAvatar = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const userId = req.user.id;
+
+      if (!req.files) {
+        throw new HttpException(400, 'No files were uploaded!');
+      }
+
+      const avatar = req.files.avatar as UploadedFile;
+      await AvatarService.removePrevAvatar(userId);
+      const newLocation = await AvatarService.createNewAvatarRecord(avatar.name, userId);
+      await avatar.mv(newLocation, err => {
+        if (err) {
+          throw new HttpException(500, 'Something went wrong when saving the file!');
+        }
+      });
+
+      res.send('OK');
     } catch (e) {
       next(e);
     }
