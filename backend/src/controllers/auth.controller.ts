@@ -4,9 +4,13 @@ import { RequestWithUser } from '@interfaces/auth.interface';
 import { User } from '@interfaces/users.interface';
 import { AuthService } from '@services/auth.service';
 import { CreateUserDto } from '@/dtos/users.dto';
-import { validate } from 'class-validator';
+import { validate, validateSync } from 'class-validator';
 import { ValidationException } from '@/exceptions/validationException';
 import { HttpException } from '@/exceptions/httpException';
+import db from '@/database/init';
+import { users } from '@/database/schema';
+import { eq } from 'drizzle-orm';
+import { hash } from 'bcrypt';
 
 export class AuthController {
   public auth = Container.get(AuthService);
@@ -67,6 +71,50 @@ export class AuthController {
 
       res.setHeader('Set-Cookie', [cookie]);
       res.status(200).json(loginData);
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public change = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { type } = req.body;
+      const userId = req.user.id;
+
+      const validateParam = (param: string, paramType) => {
+        const userDTO = Object.assign(new CreateUserDto(), { [paramType]: param });
+
+        const errors = validateSync(userDTO).filter(e => e.property === paramType);
+        if (errors.length) {
+          throw new ValidationException(errors.map(e => Object.values(e.constraints).join('; ')).join('. '));
+        }
+      };
+
+      switch (type) {
+        case 'username':
+          const { username } = req.body;
+          validateParam(username, type);
+
+          await db.update(users).set({ username }).where(eq(users.id, userId));
+          break;
+        case 'email':
+          const { email } = req.body;
+          validateParam(email, type);
+
+          await db.update(users).set({ email }).where(eq(users.id, userId));
+          break;
+        case 'password':
+          const { password } = req.body;
+          validateParam(password, type);
+
+          const hashedPassword = await hash(password, 10);
+          await db.update(users).set({ password: hashedPassword }).where(eq(users.id, userId));
+          break;
+        default:
+          throw new HttpException(400, 'Wrong type of details supplied. Available types: username, email, password.');
+      }
+
+      res.send('Ok');
     } catch (error) {
       next(error);
     }

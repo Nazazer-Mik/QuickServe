@@ -11,7 +11,10 @@ export const profilesUsernameSchema = yup.object({
 
 export const profilesEmailSchema = yup.object({
   newEmail: emailValidationRule,
-  repeatEmail: emailValidationRule,
+  repeatEmail: emailValidationRule.oneOf(
+    [yup.ref("newEmail")],
+    "Emails must match!",
+  ),
 });
 
 export const profilesPasswordSchema = yup.object({

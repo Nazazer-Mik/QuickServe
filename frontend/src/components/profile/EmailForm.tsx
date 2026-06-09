@@ -4,6 +4,8 @@ import { useForm } from "react-hook-form";
 import { profilesEmailSchema } from "./validation";
 import FormField from "../auth/FormField";
 import { Button } from "../retroui/Button";
+import $api from "@/http/axios-client";
+import { toast } from "sonner";
 
 type TChangeEmail = {
   newEmail: string;
@@ -19,11 +21,20 @@ export default function EmailForm() {
     resolver: yupResolver(profilesEmailSchema),
   });
 
-  const processInputs = (data: TChangeEmail) => {
-    //
-  };
+  const processInputs = async (data: TChangeEmail) => {
+    const { newEmail } = data;
 
-  console.log(errors);
+    try {
+      await $api.put("/change", {
+        type: "email",
+        email: newEmail,
+      });
+      window.location.reload();
+    } catch (e) {
+      console.log(e);
+      toast.error("Something went wrong!");
+    }
+  };
 
   return (
     <form

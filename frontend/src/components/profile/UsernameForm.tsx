@@ -4,6 +4,8 @@ import { Button } from "../retroui/Button";
 import { profilesUsernameSchema } from "./validation";
 import { useForm } from "react-hook-form";
 import { yupResolver } from "@hookform/resolvers/yup";
+import { toast } from "sonner";
+import $api from "@/http/axios-client";
 
 type TChangeUsername = {
   newUsername: string;
@@ -18,8 +20,19 @@ export default function UsernameForm() {
     resolver: yupResolver(profilesUsernameSchema),
   });
 
-  const processInputs = (data: TChangeUsername) => {
-    // username
+  const processInputs = async (data: TChangeUsername) => {
+    const username = data.newUsername;
+
+    try {
+      await $api.put("/change", {
+        type: "username",
+        username,
+      });
+      window.location.reload();
+    } catch (e) {
+      console.log(e);
+      toast.error("Something went wrong!");
+    }
   };
 
   return (
