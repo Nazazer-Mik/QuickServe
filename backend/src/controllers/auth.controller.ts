@@ -77,11 +77,13 @@ export class AuthController {
   };
 
   public change = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    type ChangeType = 'username' | 'email' | 'password';
+
     try {
-      const { type } = req.body;
+      const { type } = req.body as { type: ChangeType };
       const userId = req.user.id;
 
-      const validateParam = (param: string, paramType) => {
+      const validateParam = (param: string, paramType: ChangeType) => {
         const userDTO = Object.assign(new CreateUserDto(), { [paramType]: param });
 
         const errors = validateSync(userDTO).filter(e => e.property === paramType);
@@ -102,6 +104,11 @@ export class AuthController {
           validateParam(email, type);
 
           await db.update(users).set({ email }).where(eq(users.id, userId));
+
+          // Generate new cookies
+          const authInstance = Container.get(AuthService);
+          const { cookie } = await authInstance.prepareJWT({ username: req.user.username, email });
+          res.setHeader('Set-Cookie', [cookie]);
           break;
         case 'password':
           const { password } = req.body;

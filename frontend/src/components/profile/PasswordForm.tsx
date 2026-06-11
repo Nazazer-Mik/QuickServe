@@ -4,6 +4,8 @@ import { yupResolver } from "@hookform/resolvers/yup";
 import { useForm } from "react-hook-form";
 import FormField from "../auth/FormField";
 import { Button } from "../retroui/Button";
+import $api from "@/http/axios-client";
+import { toast } from "sonner";
 
 type TChangePassword = {
   oldPassword: string;
@@ -21,13 +23,24 @@ export default function PasswordForm() {
   });
   const [error, setError] = React.useState("");
 
-  const processInputs = (data: TChangePassword) => {
+  const processInputs = async (data: TChangePassword) => {
     if (data.newPassword !== data.repeatPassword) {
       setError("Passwords must match!");
       return;
     }
 
     setError("");
+
+    try {
+      await $api.put("/change", {
+        type: "password",
+        password: data.newPassword,
+      });
+      window.location.reload();
+    } catch (e) {
+      console.log(e);
+      toast.error("Something went wrong!");
+    }
   };
 
   return (

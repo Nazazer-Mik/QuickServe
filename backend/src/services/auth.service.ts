@@ -14,7 +14,7 @@ const createCookie = (token: string, maxAge: number): string => {
 
 @Service()
 export class AuthService {
-  private async prepareJWT(userData: User) {
+  public async prepareJWT(userData: User) {
     const { username, email } = userData;
 
     const tokens = await TokenService.generateTokens({ username, email });
@@ -45,7 +45,7 @@ export class AuthService {
     if (!user) throw new HttpException(409, `This email ${email} was not found`);
 
     const isPasswordMatching: boolean = await compare(password, user.password);
-    if (!isPasswordMatching) throw new HttpException(409, 'Incorrect password ');
+    if (!isPasswordMatching) throw new HttpException(409, 'Incorrect password');
 
     const { username } = user;
 
