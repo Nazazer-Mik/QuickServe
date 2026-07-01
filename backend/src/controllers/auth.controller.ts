@@ -10,7 +10,7 @@ import { HttpException } from '@/exceptions/httpException';
 import db from '@/database/init';
 import { users } from '@/database/schema';
 import { eq } from 'drizzle-orm';
-import { hash } from 'bcrypt';
+import { hash, compare } from 'bcrypt';
 
 export class AuthController {
   public auth = Container.get(AuthService);
@@ -53,6 +53,36 @@ export class AuthController {
       await this.auth.logout(userData);
 
       res.setHeader('Set-Cookie', ['Authorization=; Max-age=0']);
+      res.status(200).send('Ok');
+    } catch (error) {
+      next(error);
+    }
+  };
+
+  public check = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const { type } = req.body as { type: 'password' | 'username' | 'email' };
+      const userId = req.user.id;
+
+      switch (type) {
+        case 'password':
+          const { password } = req.body;
+          const user = await db.query.users.findFirst({
+            where: eq(users.id, userId),
+          });
+
+          if (!user) {
+            throw new HttpException(400, 'User not found');
+          }
+
+          const isPasswordValid = await compare(password, user.password);
+          if (!isPasswordValid) {
+            throw new HttpException(400, 'Incorrect password');
+          }
+
+          break;
+      }
+
       res.status(200).send('Ok');
     } catch (error) {
       next(error);

@@ -97,7 +97,7 @@ function RouteComponent() {
             </Animate>
 
             <div className="w-full flex flex-row justify-between items-stretch gap-5 mb-20">
-              <Animate
+              {/* <Animate
                 delay={INITIAL_DELAY + DELAY_STEP}
                 maxDelay={MAX_DELAY}
                 shouldAnimate
@@ -106,7 +106,7 @@ function RouteComponent() {
                 <div className="h-full shadow-[5px_5px_1px_rgba(0_0_0_/_1)] border-7 border-main-blue flex items-end bg-[#fcfcfe]">
                   <img src="src/assets/icon.gif" className="max-h-80" />
                 </div>
-              </Animate>
+              </Animate> */}
               <Animate
                 delay={INITIAL_DELAY + 2 * DELAY_STEP}
                 maxDelay={MAX_DELAY}
@@ -118,7 +118,7 @@ function RouteComponent() {
                     index="time"
                     categories={["players"]}
                     data={chartData}
-                    className="h-full w-[35vw]"
+                    className="h-full w-[45vw]"
                   />
                 </div>
               </Animate>

@@ -22,6 +22,7 @@ export default function PasswordForm() {
     resolver: yupResolver(profilesPasswordSchema),
   });
   const [error, setError] = React.useState("");
+  const [oldPasswordError, setOldPasswordError] = React.useState("");
 
   const processInputs = async (data: TChangePassword) => {
     if (data.newPassword !== data.repeatPassword) {
@@ -30,6 +31,18 @@ export default function PasswordForm() {
     }
 
     setError("");
+
+    try {
+      await $api.post("/check", {
+        type: "password",
+        password: data.oldPassword,
+      });
+    } catch (e) {
+      setOldPasswordError("Incorrect old password!");
+      return;
+    }
+
+    setOldPasswordError("");
 
     try {
       await $api.put("/change", {
@@ -54,7 +67,10 @@ export default function PasswordForm() {
           id="old-password"
           type="password"
           placeholder=""
-          error={errors.oldPassword?.message?.replace("oldPassword", "this")}
+          error={
+            errors.oldPassword?.message?.replace("oldPassword", "this") ??
+            oldPasswordError
+          }
           options={register("oldPassword")}
         />
         <FormField
