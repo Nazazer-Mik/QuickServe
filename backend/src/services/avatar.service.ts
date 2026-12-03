@@ -1,5 +1,6 @@
 import db from '@/database/init';
 import { users } from '@/database/schema';
+import { HttpException } from '@/exceptions/httpException';
 import { eq } from 'drizzle-orm';
 import * as fs from 'fs';
 
@@ -24,6 +25,10 @@ export class AvatarService {
 
   public static async removePrevAvatar(userId: number) {
     const user = await db.query.users.findFirst({ columns: { avatar: true }, where: eq(users.id, userId) });
+    if (!user || !user.avatar) {
+      throw new HttpException(404, `User with id ${userId} doesn't exist or has no avatar!`);
+    }
+
     const location = user.avatar;
     if (location.includes(DEFAULT_AV_DIR)) {
       return;

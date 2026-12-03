@@ -7,6 +7,7 @@ import db from '@/database/init';
 import { users } from '@/database/schema';
 import { eq, exists } from 'drizzle-orm';
 import { AvatarService } from './avatar.service';
+import { CreateUserDto } from '@/dtos/users.dto';
 
 const createCookie = (token: string, maxAge: number): string => {
   return `Authorization=${token}; HttpOnly; Max-Age=${maxAge};`;
@@ -23,13 +24,12 @@ export class AuthService {
     return { tokens, cookie };
   }
 
-  public async signup(userData: User): Promise<void> {
+  public async signup(userData: CreateUserDto): Promise<void> {
     const { username, email, password } = userData;
 
     // Check email is free for allocation
-    const res = await db.select({ exists: exists(db.select().from(users).where(eq(users.email, email))) });
-    if (res[0]?.exists) throw new HttpException(409, `This email ${userData.email} already exists`);
-
+    const res = await db.select().from(users).where(eq(users.email, email));
+    if (res.length > 0) throw new HttpException(409, `This email ${userData.email} already exists`);
     // Randomly allocating one of default avatars
     const avatarDir = AvatarService.allocateRandAvatar();
 
@@ -40,6 +40,8 @@ export class AuthService {
 
   public async login(userData: User): Promise<{ cookie: string; loginData: User & { accessToken: string } }> {
     const { email, password } = userData;
+
+    if (!email || !password) throw new HttpException(400, 'Email and password are required');
 
     const user = await db.query.users.findFirst({ columns: { email: true, username: true, password: true }, where: eq(users.email, email) });
     if (!user) throw new HttpException(409, `This email ${email} was not found`);

@@ -26,13 +26,13 @@ export class App {
   public port: string | number;
 
   // Socket entity (client type)
-  public ws: WebSocket;
-  private heartbeat: NodeJS.Timer;
+  public ws!: WebSocket;
+  private heartbeat!: NodeJS.Timer;
   private reconnectDelay = 1;
 
   // Queue (BullMQ)
-  public mq: Queue;
-  public mqWorker: Worker;
+  public mq!: Queue;
+  public mqWorker!: Worker;
 
   constructor(routes: Routes[]) {
     this.app = express();
@@ -70,8 +70,8 @@ export class App {
     });
 
     this.mqWorker.on('failed', (job, err) => {
-      logger.error(`MQ Worker job failed. Type ${job.name}, data: `);
-      logger.error(job.data);
+      logger.error(`MQ Worker job failed. Type ${job?.name}, data: `);
+      logger.error(job?.data);
       logger.error('Error description: ' + err);
     });
   }

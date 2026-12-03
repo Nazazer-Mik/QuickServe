@@ -1,12 +1,11 @@
-import { RequestWithUser } from '@/interfaces/auth.interface';
 import TokenService from '@/services/token.service';
-import { NextFunction, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { HttpException } from '@/exceptions/httpException';
 import db from '@/database/init';
 import { eq } from 'drizzle-orm';
 import { users } from '@/database/schema';
 
-export const SseAuthMiddleware = async (req: RequestWithUser, res: Response, next: NextFunction) => {
+export const SseAuthMiddleware = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const cookie = req.cookies['Authorization'];
 

@@ -8,8 +8,12 @@ const LIMIT_IN_BYTES = MB * 1024 * 1024;
 export const FileSizeMiddleware = (req: Request, res: Response, next: NextFunction) => {
   const filesOverLimit = [];
 
+  if (!req.files) {
+    throw new HttpException(400, `No files uploaded!`);
+  }
+
   Object.keys(req.files).forEach(key => {
-    const file = req.files[key] as UploadedFile;
+    const file = req.files![key] as UploadedFile;
     if (file.size > LIMIT_IN_BYTES) {
       filesOverLimit.push(file.name);
     }

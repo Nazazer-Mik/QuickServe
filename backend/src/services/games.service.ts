@@ -7,7 +7,7 @@ import { eq, sql } from 'drizzle-orm';
 @Service()
 export class GamesService {
   public async getAllGames(): Promise<Game[]> {
-    const games = await db.query.games.findMany({ with: null });
+    const games = await db.query.games.findMany();
     return games;
   }
 

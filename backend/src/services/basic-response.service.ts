@@ -49,7 +49,7 @@ export class BasicResponseService {
 
     // --- Proceeding if session needs to be deleted ---
     // Deleting backups from drive
-    const [backups] = await db.select({ filepath: saves.filepath }).from(saves).where(eq(saves.sessionId, sessionId)).groupBy(saves.filepath);
+    const backups = await db.select({ filepath: saves.filepath }).from(saves).where(eq(saves.sessionId, sessionId)).groupBy(saves.filepath);
 
     if (backups && backups[0].filepath) {
       const backupDir = backups[0].filepath;

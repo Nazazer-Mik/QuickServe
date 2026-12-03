@@ -88,10 +88,10 @@ export const sessions = table('sessions', {
     .references(() => versions.id),
   password: varchar({ length: 255 }).notNull(),
   link: varchar({ length: 255 }),
-  createdTime: timestamp('created_time').defaultNow(),
-  uptime: bigint({ mode: 'number' }).default(0),
-  players: integer().default(0),
-  status: varchar({ length: 255 }).default('creating'),
+  createdTime: timestamp('created_time').defaultNow().notNull(),
+  uptime: bigint({ mode: 'number' }).default(0).notNull(),
+  players: integer().default(0).notNull(),
+  status: varchar({ length: 255 }).default('creating').notNull(),
   serverId: integer('server_id_fk').references(() => servers.id),
   toBeDeleted: boolean('to_be_deleted').notNull().default(false),
 });
@@ -149,7 +149,7 @@ export const logs = table('logs', {
     .references(() => sessions.id, { onDelete: 'cascade' }),
   level: varchar({ length: 255 }).notNull(),
   message: text().notNull(),
-  createdTime: timestamp('created_time').defaultNow(),
+  createdTime: timestamp('created_time').defaultNow().notNull(),
 });
 
 export const logsRelations = relations(logs, ({ one }) => ({

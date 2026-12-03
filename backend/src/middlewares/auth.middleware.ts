@@ -1,4 +1,4 @@
-import { NextFunction, Response } from 'express';
+import { NextFunction, Request, Response } from 'express';
 import { HttpException } from '@exceptions/httpException';
 import { RequestWithUser } from '@interfaces/auth.interface';
 import TokenService from '@/services/token.service';
@@ -6,7 +6,7 @@ import db from '@/database/init';
 import { eq } from 'drizzle-orm';
 import { users } from '@/database/schema';
 
-const getAuthorization = (req: RequestWithUser) => {
+const getAuthorization = (req: Request) => {
   // const cookie = req.cookies['Authorization'];
   // if (cookie) return cookie;
 
@@ -16,7 +16,7 @@ const getAuthorization = (req: RequestWithUser) => {
   return null;
 };
 
-export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: NextFunction) => {
+export const AuthMiddleware = async (req: Request, res: Response, next: NextFunction) => {
   try {
     const Authorization = getAuthorization(req);
 
@@ -36,4 +36,23 @@ export const AuthMiddleware = async (req: RequestWithUser, res: Response, next: 
   } catch (error) {
     next(new HttpException(401, 'Corrupted authentication token'));
   }
+};
+
+type AuthenticatedHandler = (req: RequestWithUser, res: Response, next: NextFunction) => void | Promise<void>;
+
+const isRequestWithUser = (req: Request): req is RequestWithUser => req.user !== undefined;
+
+export const withAuthenticatedUser = (handler: AuthenticatedHandler) => {
+  return (req: Request, res: Response, next: NextFunction): void => {
+    if (!isRequestWithUser(req)) {
+      next(new HttpException(401, 'Authentication required'));
+      return;
+    }
+
+    try {
+      void Promise.resolve(handler(req, res, next)).catch(next);
+    } catch (error) {
+      next(error);
+    }
+  };
 };

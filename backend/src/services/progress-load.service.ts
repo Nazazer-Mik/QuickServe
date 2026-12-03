@@ -1,3 +1,5 @@
+import { HttpException } from "@/exceptions/httpException";
+
 //Descending order
 const FACTORIO_REGEXPS = {
   100: /Own address is IP ADDR:\(\{(\d{1,3}(?:\.\d{1,3}){3}):(\d+)\}\) \(confirmed by pingpong(\d+)\)/,
@@ -14,8 +16,9 @@ class ProgressLoad {
     let progress = 0;
 
     for (const k in FACTORIO_REGEXPS) {
-      if (logs.match(FACTORIO_REGEXPS[k])) {
-        progress = Number(k);
+      const key = Number(k) as keyof typeof FACTORIO_REGEXPS;
+      if (logs.match(FACTORIO_REGEXPS[key])) {
+        progress = key;
       }
     }
 
@@ -23,8 +26,17 @@ class ProgressLoad {
   }
 
   public static getFactorioLink(logs: string) {
+    const errorMsg = 'Could not find Factorio link in logs.';
     const str = logs.match(FACTORIO_REGEXPS[100]);
+    if (!str || !str[0]) {
+      throw new HttpException(500, errorMsg);
+    }
+
     const addr = str[0].match(FACTORIO_IP_PORT_MASK);
+    if (!addr || !addr[0]) {
+      throw new HttpException(500, errorMsg);
+    }
+
     return addr[0];
   }
 }

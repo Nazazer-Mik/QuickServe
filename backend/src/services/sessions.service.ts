@@ -161,23 +161,23 @@ export class SessionsService {
 
   public async createSession(pref: SessionData, userId: number, socket: WebSocket): Promise<string> {
     // Getting IDs before inserting
-    const { id: gameId } = await db.query.games.findFirst({ columns: { id: true }, where: eq(games.name, pref.game) });
-    if (!gameId) {
+    const gameIds = await db.query.games.findFirst({ columns: { id: true }, where: eq(games.name, pref.game) });
+    if (!gameIds || !gameIds.id) {
       throw new HttpException(500, 'Game not found.');
     }
 
-    const { id: versionId } = await db.query.versions.findFirst({
+    const versionIds = await db.query.versions.findFirst({
       columns: { id: true },
-      where: and(eq(versions.gameId, gameId), eq(versions.version, pref.version)),
+      where: and(eq(versions.gameId, gameIds.id), eq(versions.version, pref.version)),
     });
-    if (!versionId) {
+    if (!versionIds || !versionIds.id) {
       throw new HttpException(500, 'Version of game not found.');
     }
 
     // Creating session record in DB
     const [{ id: sessionID }] = await db
       .insert(sessions)
-      .values({ adminId: userId, gameId, versionId, title: pref.title, password: pref.password })
+      .values({ adminId: userId, gameId: gameIds.id, versionId: versionIds.id, title: pref.title, password: pref.password })
       .returning({ id: sessions.id });
 
     // Notifying Basic of changes
@@ -218,11 +218,14 @@ export class SessionsService {
   }
 
   public async switchSessionState(sessionId: string, socket: WebSocket): Promise<void> {
-    const { status } = await db.query.sessions.findFirst({ where: eq(sessions.id, sessionId) });
+    const currentSession = await db.query.sessions.findFirst({ where: eq(sessions.id, sessionId) });
     let nextStatus: SessionStatus | null;
     let socketMsg: string;
+    if (!currentSession) {
+      throw new HttpException(400, 'Wrong session ID!');
+    }
 
-    if (isSessionStatusPositive(status)) {
+    if (isSessionStatusPositive(currentSession.status)) {
       nextStatus = 'stopping';
       socketMsg = BasicService.stop(sessionId);
     } else {

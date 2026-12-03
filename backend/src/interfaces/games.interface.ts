@@ -1,7 +1,7 @@
 interface Game {
   id?: number;
   name: string;
-  maxPlayers: number;
+  maxPlayers: number | null;
 }
 
 export default Game;

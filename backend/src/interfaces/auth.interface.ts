@@ -1,10 +1,14 @@
-import { Request } from 'express';
-import { User } from '@interfaces/users.interface';
+import type { Request } from 'express';
+import type { AuthenticatedUser } from '@interfaces/users.interface';
 
-// export interface DataStoredInToken {
-//   id: number;
-// }
+declare global {
+  namespace Express {
+    interface Request {
+      user?: AuthenticatedUser;
+    }
+  }
+}
 
 export interface RequestWithUser extends Request {
-  user: User;
+  user: AuthenticatedUser;
 }

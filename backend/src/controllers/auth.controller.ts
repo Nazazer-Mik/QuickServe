@@ -27,7 +27,7 @@ export class AuthController {
       }
 
       // Finishing registration and returning userData/tokens
-      await this.auth.signup(userData);
+      await this.auth.signup(userDTO);
 
       res.status(201).send('Success');
     } catch (error) {
@@ -89,7 +89,7 @@ export class AuthController {
     }
   };
 
-  public refresh = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
+  public refresh = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
       const refreshToken = req.cookies['Authorization'];
 
