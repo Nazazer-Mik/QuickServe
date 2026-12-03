@@ -5,10 +5,10 @@ export class CreateUserDto {
   @IsNotEmpty()
   @MinLength(3)
   @MaxLength(32)
-  public username: string;
+  public username!: string; 
 
   @IsEmail()
-  public email: string;
+  public email!: string;
 
   @IsString()
   @IsNotEmpty()
@@ -17,5 +17,5 @@ export class CreateUserDto {
   @Matches(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).+$/, {
     message: 'Password must contain at least 1 uppercase letter, 1 lowercase letter, 1 number, and 1 special character',
   })
-  public password: string;
+  public password!: string;
 }

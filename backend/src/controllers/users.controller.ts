@@ -30,7 +30,7 @@ export class UsersController {
         throw new HttpException(400, "User with such email doesn't exist.");
       }
 
-      res.sendFile(userObj.dir);
+      res.sendFile(userObj.dir!);
     } catch (e) {
       next(e);
     }
@@ -38,7 +38,7 @@ export class UsersController {
 
   public setAvatar = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const userId = req.user.id;
+      const userId = Number(req.user.id);
 
       if (!req.files) {
         throw new HttpException(400, 'No files were uploaded!');

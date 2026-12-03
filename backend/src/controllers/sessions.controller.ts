@@ -13,7 +13,7 @@ export class SessionsController {
 
   public getSessions = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const sessions = await this.sessions.getSessions(req.user.id);
+      const sessions = await this.sessions.getSessions(Number(req.user.id));
 
       res.status(200).json(sessions);
     } catch (e) {
@@ -25,7 +25,7 @@ export class SessionsController {
     try {
       const sessionId = req.params.id;
 
-      const server = await this.sessions.getSessionStatic(req.user.id, sessionId);
+      const server = await this.sessions.getSessionStatic(Number(req.user.id), sessionId);
 
       res.status(200).json(server);
     } catch (e) {
@@ -53,7 +53,7 @@ export class SessionsController {
       res.setHeader('Cache-Control', 'no-cache');
       res.setHeader('Connection', 'keep-alive');
 
-      await this.sessions.getGeneralDataStreaming(req.user.id, req, res);
+      await this.sessions.getGeneralDataStreaming(Number(req.user.id), req, res);
     } catch (e) {
       next(e);
     }
@@ -69,7 +69,7 @@ export class SessionsController {
         throw new HttpException(400, 'Missing action type!');
       }
 
-      await this.sessions.processAction(sessionId, req.user.id, action, socket);
+      await this.sessions.processAction(sessionId, Number(req.user.id), action, socket);
 
       res.send('OK');
     } catch (e) {
@@ -85,10 +85,10 @@ export class SessionsController {
         throw new HttpException(400, 'No files were uploaded!');
       }
 
-      await this.sessions.checkUserOwnsSession(req.user.id, sessionId);
+      await this.sessions.checkUserOwnsSession(Number(req.user.id), sessionId);
 
       const saveFile = req.files.saveFile as UploadedFile;
-      const filePath = await BackupService.createBackupRecord(req.user.id, sessionId, saveFile.name);
+      const filePath = await BackupService.createBackupRecord(Number(req.user.id), sessionId, saveFile.name);
       saveFile.mv(filePath, err => {
         if (err) {
           throw new HttpException(500, 'Something went wrong when saving the file!');
@@ -105,7 +105,7 @@ export class SessionsController {
     try {
       const sessionId = req.params.id;
 
-      await this.sessions.checkUserOwnsSession(req.user.id, sessionId);
+      await this.sessions.checkUserOwnsSession(Number(req.user.id), sessionId);
       const fileData = await BackupService.getLatestBackupPath(sessionId);
 
       res.setHeader('Access-Control-Expose-Headers', 'Content-Disposition');
@@ -124,7 +124,7 @@ export class SessionsController {
         throw new HttpException(400, 'Missing preferences for game creation.');
       }
 
-      const id = await this.sessions.createSession(sessionsDetails, req.user.id, socket);
+      const id = await this.sessions.createSession(sessionsDetails, Number(req.user.id), socket);
 
       res.json({ id });
     } catch (e) {
@@ -151,6 +151,10 @@ export class SessionsController {
       const socket = app.getSocket();
       const sessionId = req.body.id as string | null;
 
+      if (!sessionId) {
+        throw new HttpException(400, 'Missing session id!');
+      }
+      
       await this.sessions.switchSessionState(sessionId, socket);
 
       res.send('ok');

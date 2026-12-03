@@ -23,7 +23,7 @@ export class AuthController {
       // Completing data validation
       const errors = await validate(userDTO);
       if (errors.length) {
-        throw new ValidationException(errors.map(e => Object.values(e.constraints).join('; ')).join('. '));
+        throw new ValidationException(errors.map(e => Object.values(e.constraints ?? {}).join('; ')).join('. '));
       }
 
       // Finishing registration and returning userData/tokens
@@ -62,7 +62,7 @@ export class AuthController {
   public check = async (req: RequestWithUser, res: Response, next: NextFunction): Promise<void> => {
     try {
       const { type } = req.body as { type: 'password' | 'username' | 'email' };
-      const userId = req.user.id;
+      const userId = Number(req.user.id);
 
       switch (type) {
         case 'password':
@@ -111,14 +111,14 @@ export class AuthController {
 
     try {
       const { type } = req.body as { type: ChangeType };
-      const userId = req.user.id;
+      const userId = Number(req.user.id);
 
       const validateParam = (param: string, paramType: ChangeType) => {
         const userDTO = Object.assign(new CreateUserDto(), { [paramType]: param });
 
         const errors = validateSync(userDTO).filter(e => e.property === paramType);
         if (errors.length) {
-          throw new ValidationException(errors.map(e => Object.values(e.constraints).join('; ')).join('. '));
+          throw new ValidationException(errors.map(e => Object.values(e.constraints ?? {}).join('; ')).join('. '));
         }
       };
 

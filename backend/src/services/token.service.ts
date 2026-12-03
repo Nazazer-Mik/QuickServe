@@ -27,21 +27,21 @@ class TokenService {
     await db.update(users).set({ refreshToken: null }).where(eq(users.email, email));
   }
 
-  static async validateAccessToken(token: string): Promise<User | null> {
+  static async validateAccessToken(token: string): Promise<User> {
     try {
       const user = (await jwt.verify(token, JWT_ACCESS_KEY)) as User;
       return user;
     } catch (e) {
-      return null;
+      throw new Error('Invalid access token');
     }
   }
 
-  static async validateRefreshToken(token: string): Promise<User | null> {
+  static async validateRefreshToken(token: string): Promise<User> {
     try {
       const user = (await jwt.verify(token, JWT_REFRESH_KEY)) as User;
       return user;
     } catch (e) {
-      return null;
+      throw new Error('Invalid refresh token');
     }
   }
 
